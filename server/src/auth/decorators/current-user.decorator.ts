@@ -6,6 +6,7 @@ export interface CurrentUserData {
   id: number;
   email: string;
   role: Role;
+  date_birthday?: Date | string | null;
 }
 
 export const CurrentUser = createParamDecorator(

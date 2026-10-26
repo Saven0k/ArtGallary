@@ -45,27 +45,15 @@ export class CartHistoryService {
     });
 
     const orders = rows.map((row) => this.toItem(row));
-    const missingIds = [
-      ...new Set(
-        orders.flatMap((order) =>
-          order.artIds.filter((id) => {
-            const item = order.items?.find((line) => line.artId === id);
-            return (
-              !item ||
-              item.authorName === undefined ||
-              item.specifications === undefined
-            );
-          }),
-        ),
-      ),
-    ];
-    const arts = missingIds.length
+    const artIds = [...new Set(orders.flatMap((order) => order.artIds))];
+    const arts = artIds.length
       ? await this.artModel.findAll({
-          where: { id: { [Op.in]: missingIds } },
+          where: { id: { [Op.in]: artIds } },
           attributes: [
             'id',
             'title',
             'image_path',
+            'is_adult',
             'specifications',
             'currency',
           ],
@@ -89,6 +77,7 @@ export class CartHistoryService {
             artId: id,
             title: saved?.title ?? art?.title ?? '',
             imagePath: saved?.imagePath ?? art?.image_path ?? '',
+            isAdult: art?.is_adult ?? saved?.isAdult ?? false,
             authorName:
               saved?.authorName ??
               [art?.author?.user?.surname, art?.author?.user?.name]
@@ -152,6 +141,7 @@ export class CartHistoryService {
           artId: art.id,
           title: art.title,
           imagePath: art.image_path,
+          isAdult: art.is_adult ?? false,
           authorName: [art.author?.user?.surname, art.author?.user?.name]
             .filter(Boolean)
             .join(' '),

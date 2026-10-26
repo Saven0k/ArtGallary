@@ -19,6 +19,7 @@ import EmptyState from '../../EmptyState/EmptyState';
 import { artsTranslations } from './lang';
 import { getModerationStatus, type ModerationStatus } from './utils';
 import './ArtsSection.scss';
+import ArtImage from '../../../../ui/ArtImage/ArtImage';
 
 type Tab = 'all' | 'moderated' | 'unmoderated';
 
@@ -136,10 +137,11 @@ const ArtsSection = () => {
             width: '72px',
             render: (a) =>
                 a.image_path ? (
-                    <img
+                    <ArtImage
                         src={a.image_path}
                         alt={a.title}
                         className="arts-section__thumb"
+                        isAdult={a.is_adult}
                     />
                 ) : (
                     <div className="arts-section__thumb arts-section__thumb--empty">
@@ -350,10 +352,11 @@ const ArtsSection = () => {
 
                         <div className="arts-section__view-body">
                             {viewArt.image_path && (
-                                <img
+                                <ArtImage
                                     src={viewArt.image_path}
                                     alt={viewArt.title}
                                     className="arts-section__view-image"
+                                    isAdult={viewArt.is_adult}
                                 />
                             )}
 

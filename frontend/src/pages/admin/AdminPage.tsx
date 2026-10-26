@@ -22,6 +22,7 @@ import ProfessionsSection from '../../components/shared/Admin/sections/Professio
 import EventsSection from '../../components/shared/Admin/sections/Events/EventsSection';
 import RatingsSection from '../../components/shared/Admin/sections/Ratings/RatingsSection';
 import PromoCodesSection from '../../components/shared/Admin/sections/PromoCodes/PromoCodesSection';
+import AnnouncementsSection from '../../components/shared/Admin/sections/Announcements/AnnouncementsSection';
 import './AdminPage.scss';
 
 const AdminPage = () => {
@@ -78,6 +79,7 @@ const AdminPage = () => {
             case 'events':      return <EventsSection />;
             case 'ratings':     return <RatingsSection />;
             case 'promoCodes':  return <PromoCodesSection />;
+            case 'announcements': return <AnnouncementsSection />;
             default:            return null;
         }
     };

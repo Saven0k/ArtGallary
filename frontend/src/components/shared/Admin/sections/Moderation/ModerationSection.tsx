@@ -15,6 +15,7 @@ import SectionHeader from '../../SectionHeader/SectionHeader';
 import EmptyState from '../../EmptyState/EmptyState';
 import { moderationTranslations } from './lang';
 import './ModerationSection.scss';
+import ArtImage from '../../../../ui/ArtImage/ArtImage';
 
 type Tab = 'all' | 'arts' | 'authors';
 
@@ -274,7 +275,7 @@ const ModerationSection = () => {
             <article className="moderation-art-card">
                 <div className="moderation-art-card__image">
                     {a.image_path ? (
-                        <img src={a.image_path} alt={a.title} />
+                        <ArtImage src={a.image_path} alt={a.title} isAdult={a.is_adult} className="moderation__art-image" />
                     ) : (
                         <ImageIcon size={48} />
                     )}

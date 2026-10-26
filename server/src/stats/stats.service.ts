@@ -59,7 +59,7 @@ export class StatsService {
 
     const arts = await this.artModel.findAll({
       where: { author_id: authorId },
-      attributes: ['id', 'title', 'image_path'],
+      attributes: ['id', 'title', 'image_path', 'is_adult'],
       raw: true,
     });
     const artIds = arts.map((a) => a.id);
@@ -154,6 +154,7 @@ export class StatsService {
           id: art.id,
           title: art.title,
           image_path: art.image_path,
+          is_adult: art.is_adult ?? false,
           likes: likesPerArt.get(art.id) ?? 0,
           views: viewsPerArt.get(art.id) ?? 0,
         }))

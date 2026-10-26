@@ -7,6 +7,7 @@ import { getTopArts, type Art } from '../../../api/arts/main.api';
 import { useLikes } from '../../../hooks/useLikes';
 import { useCart } from '../../../hooks/useCart';
 import { useNotification } from '../../../hooks/useNotification';
+import ArtImage from '../../../components/ui/ArtImage/ArtImage';
 
 import LikeIcon from "../icons/like.svg"
 import CartIcon from "../icons/cart.svg"
@@ -38,9 +39,9 @@ const GallerySelection = () => {
             <ul className="gallery-selection__list">
                 {artworks.map((item) => (
                     <li key={item.id} className="gallery-selection__item">
-                        <Link to={`/arts/${item.id}`} className="gallery-selection__item-image">
-                            <img src={item.image_path} alt={item.title} className="gallery-selection__item-image__img" />
-                        </Link>
+                        <div className="gallery-selection__item-image">
+                            <ArtImage src={item.image_path} alt={item.title} className="gallery-selection__item-image__img" isAdult={item.is_adult} href={`/arts/${item.id}`} />
+                        </div>
                         <div className="gallery-selection__item-info">
                             <div className="gallery-selection__item-details">
                                 <span className="gallery-selection__item-author">{item.author?.user?.surname} {item.author?.user?.name}</span>

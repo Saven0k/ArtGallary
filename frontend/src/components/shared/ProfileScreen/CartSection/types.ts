@@ -4,6 +4,7 @@ export interface ArtPreview {
     id: number;
     title: string;
     imagePath: string;
+    isAdult?: boolean;
     authorName: string;
     specifications?: string;
     price: number;

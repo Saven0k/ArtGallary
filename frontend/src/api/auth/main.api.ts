@@ -46,6 +46,7 @@ export interface MeResponse {
     id: number;
     email: string;
     role: UserRole;
+    date_birthday?: string | null;
 }
 
 export const changePassword = async (

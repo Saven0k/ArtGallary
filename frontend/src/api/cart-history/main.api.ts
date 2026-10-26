@@ -15,7 +15,7 @@ export interface OrderHistoryItem {
     artIds: number[];
     status: OrderStatus;
     createdAt: string;
-    items?: { artId: number; title: string; imagePath: string; authorName?: string; specifications?: string; price: number | null; quantity: number; currency: string; total: number | null }[];
+    items?: { artId: number; title: string; imagePath: string; isAdult?: boolean; authorName?: string; specifications?: string; price: number | null; quantity: number; currency: string; total: number | null }[];
     subtotal?: number;
     discount?: number;
     total?: number;

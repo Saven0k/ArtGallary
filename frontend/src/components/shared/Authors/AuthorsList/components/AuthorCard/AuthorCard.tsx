@@ -6,6 +6,7 @@ import { authorsTranslations } from "../../lang";
 import { useLanguage } from "../../../../../../hooks/useLanguage";
 import type { AuthorProfileResponse } from "../../../../../../api/authors/main.api";
 import type {Art} from "../../../../../../api/arts/main.api";
+import ArtImage from '../../../../../ui/ArtImage/ArtImage';
 
 export interface AuthorCardProps {
     author: AuthorProfileResponse;
@@ -44,10 +45,12 @@ const AuthorCard = (data: AuthorCardProps) => {
                 <ul className="author-card__arts">
                     {data?.arts?.map((art) => (
                         <li key={art.id} className="author-card__art">
-                            <img
+                            <ArtImage
                                 src={art.image_path}
                                 alt={art.title}
                                 className="author-card__art-image"
+                                isAdult={art.is_adult}
+                                href={`/arts/${art.id}`}
                             />
                         </li>
                     ))}

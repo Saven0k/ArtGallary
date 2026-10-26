@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getCartHistory, type OrderHistoryItem, type OrderStatus } from '../../../../api/cart-history/main.api';
 import { usePurchaseHistoryTranslation, type Language } from './lang';
 import { formatArtPrice } from '../../../../utils/art-price';
+import ArtImage from '../../../ui/ArtImage/ArtImage';
 import '../ProfileCommerce.scss';
 import './PurchaseHistorySection.scss';
 
@@ -77,7 +78,7 @@ const PurchaseHistory = ({ lang = 'ru' }: { lang?: Language }) => {
                                 return (
                                     <article className="order-card" key={artId}>
                                         {item?.imagePath ? (
-                                            <img className="order-card__image" src={item.imagePath} alt={title} loading="lazy" />
+                                            <ArtImage className="order-card__image" src={item.imagePath} alt={title} isAdult={item.isAdult} href={`/arts/${artId}`} />
                                         ) : (
                                             <div className="order-card__image order-card__placeholder">{t('noImage')}</div>
                                         )}

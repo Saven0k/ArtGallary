@@ -15,6 +15,7 @@ export interface OrderLine {
   artId: number;
   title: string;
   imagePath: string;
+  isAdult?: boolean;
   authorName?: string;
   specifications?: string;
   price: number;

@@ -29,6 +29,7 @@ import { MailModule } from './mail/mail.module';
 import { HealthController } from './health.controller';
 import { TranslationModule } from './translation/translation.module';
 import { TelegramModule } from './telegram/telegram.module';
+import { AnnouncementsModule } from './announcements/announcements.module';
 
 const dbSync =
   process.env.DB_SYNC ??
@@ -118,6 +119,7 @@ const dbSync =
     MailModule,
     TranslationModule,
     TelegramModule,
+    AnnouncementsModule,
   ],
   controllers: [HealthController],
 })

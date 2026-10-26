@@ -262,6 +262,7 @@ describe('purchase history snapshots', () => {
     artId: 7,
     title: 'Purchased title',
     imagePath: '/purchased.png',
+    isAdult: false,
     authorName: 'Original author',
     specifications: 'Original size',
     price: 100,
@@ -284,7 +285,7 @@ describe('purchase history snapshots', () => {
     return { service, art, artModel, historyModel };
   }
 
-  it('scopes history to the authenticated user and preserves the complete snapshot without querying current art', async () => {
+  it('scopes history to the authenticated user and preserves the snapshot while refreshing age restrictions', async () => {
     const { service, artModel, historyModel } = historyFixture({
       items: [snapshot],
       total: 200,
@@ -299,7 +300,7 @@ describe('purchase history snapshots', () => {
       total: 1,
       items: [{ items: [snapshot], total: 200, currency: 'USD' }],
     });
-    expect(artModel.findAll).not.toHaveBeenCalled();
+    expect(artModel.findAll).toHaveBeenCalledTimes(1);
   });
 
   it('fills missing legacy metadata once while keeping the recorded title, price and currency', async () => {
@@ -318,10 +319,20 @@ describe('purchase history snapshots', () => {
     expect(result.items[0].items).toEqual([
       {
         ...oldSnapshot,
+        isAdult: false,
         authorName: 'Ivanova Anna',
         specifications: 'Current size',
       },
     ]);
+  });
+
+  it('uses the current adult flag even when a saved purchase was unrestricted', async () => {
+    const { service, art } = historyFixture({ items: [snapshot] });
+    Object.assign(art, { is_adult: true });
+    expect((await service.getHistory(3)).items[0].items?.[0]).toMatchObject({
+      title: snapshot.title,
+      isAdult: true,
+    });
   });
 
   it('never invents a purchase price for legacy orders, including deleted works', async () => {

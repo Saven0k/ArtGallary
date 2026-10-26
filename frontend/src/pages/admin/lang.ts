@@ -35,6 +35,7 @@ export const adminTranslations: Record<Language, AdminTranslations> = {
             events: 'События',
             ratings: 'Оценки и отзывы',
             promoCodes: 'Промокоды',
+            announcements: 'Объявления',
         },
         common: {
             loading: 'Загрузка…',
@@ -65,6 +66,7 @@ export const adminTranslations: Record<Language, AdminTranslations> = {
             events: 'Events',
             ratings: 'Ratings & reviews',
             promoCodes: 'Promo codes',
+            announcements: 'Announcements',
         },
         common: {
             loading: 'Loading…',
@@ -95,6 +97,7 @@ export const adminTranslations: Record<Language, AdminTranslations> = {
             events: '活动',
             ratings: '评分与评论',
             promoCodes: '优惠码',
+            announcements: '公告',
         },
         common: {
             loading: '加载中…',
@@ -124,7 +127,8 @@ export type AdminSectionId =
     | 'professions'
     | 'events'
     | 'ratings'
-    | 'promoCodes';
+    | 'promoCodes'
+    | 'announcements';
 
 export interface AdminSectionConfig {
     id: AdminSectionId;
@@ -146,6 +150,7 @@ export const ADMIN_SECTIONS: AdminSectionConfig[] = [
     { id: 'events',      translationKey: 'events',      roles: ['admin'] },
     { id: 'ratings',     translationKey: 'ratings',     roles: ['admin'] },
     { id: 'promoCodes',  translationKey: 'promoCodes',  roles: ['admin'] },
+    { id: 'announcements', translationKey: 'announcements', roles: ['admin'] },
 ];
 
 export const isValidAdminSection = (s: string | null): s is AdminSectionId =>

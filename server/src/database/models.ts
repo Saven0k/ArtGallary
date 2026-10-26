@@ -9,6 +9,7 @@ import { EmailChangeCode } from '../auth/models/email-change-code.model';
 import { Cart } from '../cart/cart.model';
 import { CartHistory } from '../cart-history/cart-history.model';
 import { PromoCode } from '../promo-codes/promo-code.model';
+import { Announcement } from '../announcements/announcement.model';
 import { ArtView } from '../arts/art-view.model';
 import { Moderator } from '../moderators/moderator.model';
 import { ArtType } from '../art-types/art-type.model';
@@ -48,6 +49,7 @@ export const GALLERY_MODELS = [
   Cart,
   CartHistory,
   PromoCode,
+  Announcement,
   ArtView,
   Moderator,
   ArtType,

@@ -20,7 +20,10 @@ import { CreateUserDto } from '../users/dto/create-user.dto';
 import { AuthService } from './auth.service';
 import { ValidationPipe } from '../pipes/validation.pipe';
 import { AuthUserDto } from '../users/dto/auth-user.dto';
-import { CurrentUser } from './decorators/current-user.decorator';
+import {
+  CurrentUser,
+  type CurrentUserData,
+} from './decorators/current-user.decorator';
 import { JwtRefreshPayload } from './strategies/jwt-refresh.strategy';
 import { JwtAccessGuard, JwtRefreshGuard } from './guards/jwt.guard';
 import { RolesGuard } from './guards/roles.guard';
@@ -90,7 +93,7 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAccessGuard, RolesGuard)
   @Roles(Role.Admin, Role.User, Role.Author, Role.Moderator)
-  getMe(@CurrentUser() user: { id: number; email: string; role: Role }) {
+  getMe(@CurrentUser() user: CurrentUserData) {
     return user;
   }
 

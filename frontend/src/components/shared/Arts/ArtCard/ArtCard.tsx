@@ -6,7 +6,7 @@ import CartIcon from "./icons/cart.svg";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../../../hooks/useLanguage";
 import { artCardTranslations } from "./lang";
-import { Link } from "react-router-dom";
+import ArtImage from '../../../ui/ArtImage/ArtImage';
 import { useNotification } from "../../../../hooks/useNotification";
 import { useLikes } from "../../../../hooks/useLikes";
 import { useCart } from "../../../../hooks/useCart";
@@ -52,14 +52,15 @@ const ArtCard = ({ art_id, art }: ArtCardProps) => {
 
     return (
         <article className="art-card">
-            <Link to={`/arts/${art_id}`} className="art-card__image-wrapper">
-                <img
+            <div className="art-card__image-wrapper">
+                <ArtImage
                     src={art.image_path}
                     alt={art.title}
                     className="art-card__image"
-                    loading="lazy"
+                    isAdult={art.is_adult}
+                    href={`/arts/${art_id}`}
                 />
-            </Link>
+            </div>
 
             <div className="art-card__content">
                 <div className="art-card__top">

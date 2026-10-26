@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { AgeContext } from '../../context/contexts';
 import { Link, useParams } from 'react-router-dom';
 import { getArtById, incrementView, type Art } from '../../api/arts/main.api';
 import SimilarArts from '../../components/shared/Arts/SimilarArts/SimilarArts';
@@ -12,6 +13,7 @@ import './ArtsPages.scss';
 const ArtPage = () => {
     const { id } = useParams();
     const { user } = useAuth();
+    const { canViewAdult } = useContext(AgeContext);
     const { language } = useLanguage();
     const [art, setArt] = useState<Art | null>(null);
     const [loading, setLoading] = useState(true);
@@ -26,8 +28,8 @@ const ArtPage = () => {
         return () => { active = false; };
     }, [id, language]);
     useEffect(() => {
-        if (art) void incrementView(art.id);
-    }, [art]);
+        if (art && (!art.is_adult || canViewAdult)) void incrementView(art.id);
+    }, [art, canViewAdult]);
     if (loading) return <main className="page">…</main>;
     if (!art) return <NotFoundPage />;
     const owner = user && (user.role === 'admin' || art.author_id === user.id || art.author?.user_id === user.id);

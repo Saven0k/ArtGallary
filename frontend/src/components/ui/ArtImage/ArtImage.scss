@@ -1,0 +1,23 @@
+.art-image {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    object-fit: cover;
+    background: #eee9df;
+    & > img, &__link, &__link > img { display: block; width: 100%; height: 100%; object-fit: inherit; }
+    &__link { color: inherit; }
+    &__badge { position: absolute; top: 8px; right: 8px; padding: 4px 7px; border: 1px solid #c7ae77; border-radius: 5px; background: #35281ee8; color: #fff8e8; font: 600 11px/1.2 sans-serif; pointer-events: none; }
+    &__locked { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 100%; min-height: inherit; padding: 16px; box-sizing: border-box; text-align: center; color: #65533b; background: linear-gradient(135deg, #f2ecdf, #ded3be); font-size: clamp(11px, 4cqi, 14px); line-height: 1.5; }
+    &__age { font-size: clamp(20px, 12cqi, 38px); font-weight: 500; color: #8a6c34; }
+    &__verify { max-width: 100%; min-height: 40px; padding: 8px 14px; border: 1px solid #a88a49; border-radius: 6px; background: #fffdf8; color: #6b5028; font: inherit; cursor: pointer; }
+    &__verify:focus-visible { outline: 2px solid #8a6c34; outline-offset: 3px; }
+    &__reason { max-width: 280px; }
+}
+@container (max-width: 120px) {
+    .art-image__locked { gap: 6px; padding: 8px; }
+    .art-image__reason { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 10px; }
+    .art-image__verify { padding: 4px; font-size: 10px; }
+    .art-image__age { font-size: 18px; }
+    .art-image__badge { top: 3px; right: 3px; padding: 2px 4px; font-size: 9px; }
+}

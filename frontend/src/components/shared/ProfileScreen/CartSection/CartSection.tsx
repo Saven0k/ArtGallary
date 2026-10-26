@@ -44,6 +44,7 @@ const Cart = () => {
                     id: art.id,
                     title: art.title,
                     imagePath: art.image_path,
+                    isAdult: art.is_adult,
                     authorName: [art.author?.user?.surname, art.author?.user?.name].filter(Boolean).join(' ') || t.item.unknownAuthor,
                     specifications: art.specifications ?? '',
                     price: Math.round((Number(art.cost) || 0) * 100) / 100,

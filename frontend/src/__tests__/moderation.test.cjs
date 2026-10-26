@@ -83,6 +83,7 @@ function queue(url, { language = 'ru', failedLoad = false, failedDecision = fals
     const art = { id: 12, title: 'Artwork awaiting review', date_published: '2026-10-20' };
     const author = { id: 23, name: 'Artist', surname: 'Pending', authorProfile: {} };
     const Component = load('components/shared/Admin/sections/Moderation/ModerationSection.tsx', {
+        '../../../../ui/ArtImage/ArtImage': { default: () => null },
         react: { ...React, useCallback: callback => callback, useMemo: callback => callback(), useEffect: callback => effects.push(callback),
             useState(initial) {
                 const index = cursor++;

@@ -60,6 +60,7 @@ export interface AuthorStatsData extends BaseStats {
         id: number;
         title: string;
         image_path: string;
+        is_adult?: boolean;
         likes: number;
         views: number;
     }[];

@@ -1,11 +1,10 @@
-import { type ServerResponse } from 'http';
 import './load-env';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { STATIC_DIR, publicImageUrl } from './shared/helpers/static-dir.helper';
+import { publicImageUrl } from './shared/helpers/static-dir.helper';
 
 async function start() {
   const PORT = process.env.PORT || 5000;
@@ -51,14 +50,6 @@ async function start() {
       },
     )
     .build();
-
-  app.useStaticAssets(STATIC_DIR, {
-    prefix: '/static/',
-    setHeaders: (res: ServerResponse) => {
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
-    },
-  });
 
   // Swagger: в production выключен, если явно не включён SWAGGER_ENABLED=true
   const swaggerEnabled = process.env.SWAGGER_ENABLED

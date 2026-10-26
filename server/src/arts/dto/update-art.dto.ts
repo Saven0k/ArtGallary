@@ -11,6 +11,7 @@ import {
   IsOptional,
   IsString,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { ART_CURRENCIES, type CurrencyType } from '../arts.model';
 import {
@@ -42,7 +43,10 @@ export class UpdateArtDTO {
     | number
     | null;
   @IsOptional() @IsString() specifications?: string;
-  @IsOptional() @Transform(formBoolean) @IsBoolean() is_adult?: boolean;
+  @ValidateIf((_object, value: unknown) => value !== undefined)
+  @Transform(formBoolean)
+  @IsBoolean()
+  is_adult?: boolean;
   @IsOptional()
   @Transform(formTags)
   @IsArray()

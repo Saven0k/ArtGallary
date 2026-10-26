@@ -15,6 +15,7 @@ import likesIcon from './icons/likes.svg';
 import viewsIcon from './icons/views.svg';
 import followersIcon from './icons/followers.svg';
 import './Charts/Charts.scss';
+import ArtImage from '../../../ui/ArtImage/ArtImage';
 
 const PERIODS: Period[] = ['week', 'month', 'year'];
 
@@ -177,11 +178,11 @@ const Statistics = () => {
                                             className="popular-art"
                                         >
                                             {art.image_path ? (
-                                                <img
+                                                <ArtImage
                                                     className="popular-art__image"
                                                     src={art.image_path}
                                                     alt={art.title}
-                                                    loading="lazy"
+                                                    isAdult={art.is_adult}
                                                 />
                                             ) : (
                                                 <div className="popular-art__placeholder">

@@ -4,6 +4,7 @@ import type { Art } from '../../../../api/arts/main.api';
 import { HeartIcon } from './HeartIcon';
 import { likesTranslations } from './lang';
 import { formatArtPrice } from '../../../../utils/art-price';
+import ArtImage from '../../../ui/ArtImage/ArtImage';
 
 interface LikeCardProps {
     art: Art;
@@ -30,11 +31,12 @@ const LikeCard = ({ art, onUnlike, t }: LikeCardProps) => {
     return (
         <article className="like-card">
             <div className="like-card__image-wrapper">
-                <img
+                <ArtImage
                     src={art.image_path}
                     alt={art.title}
                     className="like-card__image"
-                    loading="lazy"
+                    isAdult={art.is_adult}
+                    href={`/arts/${art.id}`}
                 />
             </div>
 

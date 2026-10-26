@@ -30,3 +30,9 @@ export const NotificationContext = createContext<{
     showNotification: (message: string, type?: NotificationType) => void;
 } | null>(null);
 export const SettingsContext = createContext<ReturnType<typeof useSettingsStorage> | undefined>(undefined);
+export const AgeContext = createContext({
+    canViewAdult: false,
+    isGuest: false,
+    isLoading: true,
+    requestVerification: () => {},
+});

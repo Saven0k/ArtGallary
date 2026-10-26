@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import Header from './components/layout/Header/Header';
 import { AuthProvider } from './context/AuthContext';
+import { AgeProvider } from './context/AgeProvider';
 import { NotificationProvider } from './context/NotificationContext';
 import { ProtectedRoute } from './components/ui/ProtectedRoute/ProtectedRoute';
 import { ConfirmProvider } from './context/ConfirmContext';
@@ -20,6 +21,7 @@ import AboutPage from './pages/about/AboutPage';
 import ArtConsultationPage from './pages/art-consultation/ArtConsultationPage';
 import ServicesPage from './pages/services/ServicesPage';
 import WhiteGlovePage from './pages/white-glove/WhiteGlovePage';
+import AnnouncementDrawer from './components/shared/Announcements/AnnouncementDrawer';
 import EventsPage from './pages/events/EventsPage/EventsPage';
 import EventPage from "./pages/events/EventPage/EventPage"
 
@@ -53,6 +55,7 @@ function App() {
             <NotificationProvider>
               <BrowserRouter>
                 <AuthProvider>
+                  <AgeProvider>
                   <SettingsProvider>
                   <GalleryProvider>
                   <Suspense fallback={<PageLoading />}>
@@ -103,9 +106,11 @@ function App() {
                       <Route path='*' element={<NotFoundPage />} />
                     </Routes>
                     <Footer />
+                    <AnnouncementDrawer />
                   </Suspense>
                   </GalleryProvider>
                   </SettingsProvider>
+                  </AgeProvider>
                 </AuthProvider>
               </BrowserRouter>
             </NotificationProvider>

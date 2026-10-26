@@ -46,7 +46,7 @@ export class JwtAccessStrategy extends PassportStrategy(
       throw new UnauthorizedException();
     const [user, session] = await Promise.all([
       this.users.findByPk(payload.sub, {
-        attributes: ['id', 'email', 'role', 'is_deleted'],
+        attributes: ['id', 'email', 'role', 'is_deleted', 'date_birthday'],
       }),
       this.sessions.findOne({
         where: { id: payload.jti, userId: payload.sub },
@@ -60,6 +60,11 @@ export class JwtAccessStrategy extends PassportStrategy(
     ) {
       throw new UnauthorizedException();
     }
-    return { id: user.id, email: user.email, role: user.role };
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      date_birthday: user.date_birthday,
+    };
   }
 }

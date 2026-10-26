@@ -5,6 +5,7 @@ import './CartItemRow.scss';
 import type { Language } from '../../../../../../context/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
+import ArtImage from '../../../../../ui/ArtImage/ArtImage';
 
 interface CartItemRowProps {
     line: CartLine;
@@ -19,9 +20,9 @@ const CartItemRow = ({ line, busy, language, onChangeQuantity, onRemove }: CartI
 
     return (
         <article className="cart-item">
-            <Link to={`/arts/${line.id}`} className="cart-item__picture">
-                <img className="cart-item__image" src={line.imagePath} alt={line.title} />
-            </Link>
+            <div className="cart-item__picture">
+                <ArtImage className="cart-item__image" src={line.imagePath} alt={line.title} isAdult={line.isAdult} href={`/arts/${line.id}`} />
+            </div>
 
             <div className="cart-item__info">
                 <h3 className="cart-item__title">
