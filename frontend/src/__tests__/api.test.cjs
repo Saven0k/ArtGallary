@@ -300,3 +300,18 @@ test('a failed translation retry preserves the successful original response', as
         assert.equal(calls, 2);
     } finally { global.fetch = fetch; }
 });
+
+test('public author listing sends every selected profession before pagination and can cancel stale filters', async () => {
+    const calls = [];
+    const api = load('api/authors/main.api.ts', async (url, init) => { calls.push({ url, ...init }); return json({ data: [], pagination: {} }); });
+    const signal = new AbortController().signal;
+    await api.getModeratedAuthors(2, 4, 'zh', [1, 3], signal);
+    const params = new URL(calls[0].url).searchParams;
+    assert.equal(params.get('profession_ids'), '1,3');
+    assert.equal(params.get('page'), '2');
+    assert.equal(params.get('limit'), '4');
+    assert.equal(params.get('lang'), 'zh');
+    assert.equal(calls[0].signal, signal);
+    await api.getModeratedAuthors(1, 12, 'en');
+    assert.equal(new URL(calls[1].url).searchParams.has('profession_ids'), false);
+});

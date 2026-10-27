@@ -9,13 +9,15 @@ export const authorsTranslations = {
         },
         filter: {
             all: 'Все',
-            title: 'Фильтр по профессии'
+            title: 'Фильтр по профессиям'
         },
         authorCard: {
             viewWorks: 'Смотреть работы',
             empty: 'Тут пока ничего нет'
         },
         authorList: {
+            loadError: 'Не удалось загрузить авторов',
+            retry: 'Попробовать снова',
             loading: 'Загрузка...',
             empty: 'Пусто',
             showMore: 'Показать ещё'
@@ -27,13 +29,15 @@ export const authorsTranslations = {
         },
         filter: {
             all: 'All',
-            title: 'Filter by profession'
+            title: 'Filter by professions'
         },
         authorCard: {
             viewWorks: 'View works',
             empty: 'Nothing here yet'
         },
         authorList: {
+            loadError: 'Failed to load authors',
+            retry: 'Try again',
             loading: 'Loading...',
             empty: 'Empty',
             showMore: 'Show more'
@@ -52,6 +56,8 @@ export const authorsTranslations = {
             empty: '这里还没有内容'
         },
         authorList: {
+            loadError: '无法加载作者',
+            retry: '重试',
             loading: '加载中...',
             empty: '空',
             showMore: '显示更多'

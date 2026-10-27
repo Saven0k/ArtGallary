@@ -47,8 +47,8 @@ const Footer = memo(() => {
                             <div className="footer__contact-info">
                                 <div className="footer__contact-item">
                                     <span className="footer__contact-icon">📧</span>
-                                    <a href="mailto:support@artgallery.com" className="footer__contact-link">
-                                        support@artgallery.com
+                                    <a href="mailto:tilininsgallery@gmail.com" className="footer__contact-link">
+                                        tilininsgallery@gmail.com
                                     </a>
                                 </div>
                                 <div className="footer__social">
@@ -83,7 +83,7 @@ const Footer = memo(() => {
                         <div className="footer__copyright">
                             © {currentYear} ArtGallery. {lang.copyright}
                         </div>
-                        <button className="footer__scroll-top" onClick={scrollToTop}>
+                        <button className="footer__scroll-top" onClick={scrollToTop} aria-label={lang.scrollTop}>
                             <svg className="footer__scroll-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <path d="M18 15l-6-6-6 6" />
                             </svg>

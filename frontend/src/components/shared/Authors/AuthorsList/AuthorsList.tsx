@@ -3,60 +3,36 @@ import { useEffect, useState } from "react";
 import "./AuthorsList.scss";
 import { useLanguage } from "../../../../hooks/useLanguage";
 import { authorsTranslations } from "./lang";
-import { getModeratedAuthors, type AuthorProfileResponse } from "../../../../api/authors/main.api";
+import { getModeratedAuthors, type AuthorListResponse } from "../../../../api/authors/main.api";
 import AuthorCard from "./components/AuthorCard/AuthorCard";
 
 interface AuthorListProps {
-    filter?: number | null;
+    professions: number[];
 }
 
-const AuthorList = ({ filter = null }: AuthorListProps) => {
+const AuthorList = ({ professions }: AuthorListProps) => {
     const { language } = useLanguage();
     const t = authorsTranslations[language].authorList;
 
-    const [authors, setAuthors] = useState<AuthorProfileResponse[]>([]);
-    const [allAuthors, setAllAuthors] = useState<AuthorProfileResponse[]>([]);
+    const [data, setData] = useState<AuthorListResponse | null>(null);
+    const [attempt, setAttempt] = useState(0);
     const [loading, setLoading] = useState<boolean>(true);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const authorsPerPage = 4;
 
     useEffect(() => {
-        let active = true;
-        const getAuthorList = async () => {
-            setLoading(true);
-            try {
-                const data = await getModeratedAuthors(1, 100);
-                if (data && active) {
-                    setAllAuthors(data.data || []);
-                }
-            } catch (error) {
-                console.error("getAuthorList error:", error);
-            } finally {
-                if (active) setLoading(false);
-            }
-        };
+        const controller = new AbortController();
+        setLoading(true);
+        getModeratedAuthors(currentPage, authorsPerPage, language, professions, controller.signal).then((result) => {
+            if (controller.signal.aborted) return;
+            setData(result);
+            setLoading(false);
+        });
+        return () => controller.abort();
+    }, [language, currentPage, professions, attempt]);
 
-        getAuthorList();
-        return () => { active = false; };
-    }, [language]);
-
-    useEffect(() => {
-        if (!filter || filter === null) {
-            setAuthors(allAuthors);
-            return;
-        }
-
-        const filtered = allAuthors.filter(
-            (author) => author.authorProfile?.profession_id === filter
-        );
-        setAuthors(filtered);
-        setCurrentPage(1);
-    }, [filter, allAuthors]);
-
-    const totalPages = Math.ceil(authors.length / authorsPerPage);
-    const startIndex = (currentPage - 1) * authorsPerPage;
-    const endIndex = startIndex + authorsPerPage;
-    const currentAuthors = authors.slice(startIndex, endIndex);
+    const totalPages = data?.pagination.totalPages ?? 0;
+    const currentAuthors = data?.data ?? [];
 
     const handlePageChange = (page: number) => {
         if (page >= 1 && page <= totalPages) {
@@ -109,7 +85,7 @@ const AuthorList = ({ filter = null }: AuthorListProps) => {
 
     return (
         <div className="author-list">
-            {authors.length > 0 ? (
+            {!data ? <div className="author-list__loading" role="alert"><p>{t.loadError}</p><button type="button" className="author-list__pagination-btn" onClick={() => setAttempt((value) => value + 1)}>{t.retry}</button></div> : currentAuthors.length > 0 ? (
                 <>
                     <ul className="author-list__grid">
                         {currentAuthors.map((author) => (

@@ -528,6 +528,7 @@ export class AuthorsService {
     page: number = 1,
     limit: number = 12,
     lang: string = 'ru',
+    professionIds: number[] = [],
   ): Promise<AuthorListResponse> {
     this.log('getModeratedAuthors', { page, limit, lang });
 
@@ -552,6 +553,9 @@ export class AuthorsService {
           attributes: AUTHOR_PROFILE_ATTRS,
           where: {
             is_deleted: false,
+            ...(professionIds.length
+              ? { profession_id: { [Op.in]: professionIds } }
+              : {}),
             [Op.and]: this.sequelize.literal(
               `"authorProfile"."moderate"::jsonb ->> 'moderate' = 'true'`,
             ),
@@ -564,6 +568,7 @@ export class AuthorsService {
       limit,
       offset,
       distinct: true,
+      order: [['id', 'ASC']],
     });
 
     const scored = (

@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext';
 import { AgeProvider } from './context/AgeProvider';
 import { NotificationProvider } from './context/NotificationContext';
 import { ProtectedRoute } from './components/ui/ProtectedRoute/ProtectedRoute';
+import ScrollToTop from './components/ui/ScrollToTop/ScrollToTop';
 import { ConfirmProvider } from './context/ConfirmContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Footer from './components/layout/Footer/Footer';
@@ -59,6 +60,7 @@ function App() {
                   <SettingsProvider>
                   <GalleryProvider>
                   <Suspense fallback={<PageLoading />}>
+                    <ScrollToTop />
                     <Header />
                     <Routes>
                       <Route path="login" element={<LazyLoginPage />} />

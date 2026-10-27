@@ -57,6 +57,7 @@ import {
 } from '../auth/decorators/current-user.decorator';
 import { AccountDeletionGuard } from '../auth/guards/account-deletion.guard';
 import { contentLanguage } from '../translation/translation-text';
+import { AuthorListQueryDto } from './dto/author-list-query.dto';
 
 @ApiTags('Авторы')
 @Controller('authors')
@@ -111,14 +112,14 @@ export class AuthorsController {
   @Get('moderated')
   @Roles(Role.Admin, Role.Moderator)
   getModeratedAuthors(
-    @Query('page') page: string = '1',
-    @Query('limit') limit: string = '12',
+    @Query() query: AuthorListQueryDto,
     @Query('lang') lang = 'ru',
   ) {
     return this.authorService.getModeratedAuthors(
-      parseInt(page, 10),
-      parseInt(limit, 10),
+      query.page,
+      query.limit,
       contentLanguage(lang),
+      query.profession_ids,
     );
   }
 

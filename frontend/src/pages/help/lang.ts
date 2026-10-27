@@ -229,7 +229,7 @@ export const translations = {
         },
         support: {
           title: 'Чат с поддержкой',
-          description: 'Email: support@artgallery.com'
+          description: 'Email: tilininsgallery@gmail.com'
         }
       }
     }
@@ -455,7 +455,7 @@ export const translations = {
         },
         support: {
           title: 'Support Chat',
-          description: 'Email: support@artgallery.com'
+          description: 'Email: tilininsgallery@gmail.com'
         }
       }
     }
@@ -681,7 +681,7 @@ export const translations = {
         },
         support: {
           title: '客服聊天',
-          description: '邮箱：support@artgallery.com'
+          description: '邮箱：tilininsgallery@gmail.com'
         }
       }
     }

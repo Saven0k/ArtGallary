@@ -15,8 +15,8 @@ const Support = () => {
             <div className="support__content">
                 <div className="support__contact">
                     <span className="support__contact-label">{t.email}</span>
-                    <a href="mailto:support@artgallery.com" className="support__contact-value">
-                        support@artgallery.com
+                    <a href="mailto:tilininsgallery@gmail.com" className="support__contact-value">
+                        tilininsgallery@gmail.com
                     </a>
                 </div>
                 <div className="support__contact">

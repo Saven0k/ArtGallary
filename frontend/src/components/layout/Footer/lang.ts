@@ -1,5 +1,6 @@
 export const footerTranslations = {
     ru: {
+        scrollTop: 'Наверх',
         description: "Откройте для себя мир искусства вместе с нами. Уникальные произведения талантливых художников со всего мира.",
         quickLinks: {
             title: "Быстрые ссылки",
@@ -24,6 +25,7 @@ export const footerTranslations = {
         copyright: "Все права защищены."
     },
     en: {
+        scrollTop: 'Back to top',
         description: "Discover the world of art with us. Unique works of talented authors from around the world.",
         quickLinks: {
             title: "Quick Links",
@@ -48,6 +50,7 @@ export const footerTranslations = {
         copyright: "All rights reserved."
     },
     zh: {
+        scrollTop: '返回顶部',
         description: "与我们一起探索艺术的世界。来自世界各地才华横溢的艺术家的独特作品。",
         quickLinks: {
             title: "快速链接",

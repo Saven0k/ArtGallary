@@ -6,11 +6,11 @@ import { useLanguage } from "../../../../../../hooks/useLanguage";
 import { getAllProfessions, type Profession } from "../../../../../../api/professions/main.api";
 
 export interface AuthorFilterProps {
-    activeProfession: Profession | null;
-    onChange: (profession: Profession | null) => void;
+    activeProfessions: number[];
+    onChange: (professions: number[]) => void;
 }
 
-const AuthorFilter = ({ activeProfession, onChange }: AuthorFilterProps) => {
+const AuthorFilter = ({ activeProfessions, onChange }: AuthorFilterProps) => {
     const { language } = useLanguage();
     const t = authorsTranslations[language].filter;
     const [professions, setProfessions] = useState<Profession[]>([]);
@@ -32,9 +32,9 @@ const AuthorFilter = ({ activeProfession, onChange }: AuthorFilterProps) => {
                 <li key="all" className="filter__option">
                     <label className="filter__item" htmlFor="profession-all">
                         <input
-                            type="radio"
-                            checked={activeProfession === null}
-                            onChange={() => onChange(null)}
+                            type="checkbox"
+                            checked={activeProfessions.length === 0}
+                            onChange={() => onChange([])}
                             name="profession"
                             id="profession-all"
                             className="filter__radio"
@@ -50,8 +50,8 @@ const AuthorFilter = ({ activeProfession, onChange }: AuthorFilterProps) => {
                         <label className="filter__item" htmlFor={`profession-${profession.id}`}>
                             <input
                                 type="checkbox"
-                                checked={activeProfession?.id === profession.id}
-                                onChange={() => onChange(profession)}
+                                checked={activeProfessions.includes(profession.id)}
+                                onChange={(event) => onChange(event.target.checked ? [...activeProfessions, profession.id] : activeProfessions.filter((id) => id !== profession.id))}
                                 name="profession"
                                 id={`profession-${profession.id}`}
                                 className="filter__radio"

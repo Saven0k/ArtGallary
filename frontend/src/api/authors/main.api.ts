@@ -319,15 +319,18 @@ export const getUnmoderatedAuthors = async (page = 1, limit = 12, lang = 'ru'): 
     }
 };
 
-export const getModeratedAuthors = async (page = 1, limit = 12, lang = 'ru'): Promise<AuthorListResponse | null> => {
+export const getModeratedAuthors = async (page = 1, limit = 12, lang = 'ru', professionIds: number[] = [], signal?: AbortSignal): Promise<AuthorListResponse | null> => {
     try {
-        const res = await apiFetch(`${BASE_URL}/moderated?page=${page}&limit=${limit}&lang=${lang}`, {
+        const params = new URLSearchParams({ page: String(page), limit: String(limit), lang });
+        if (professionIds.length) params.set('profession_ids', professionIds.join(','));
+        const res = await apiFetch(`${BASE_URL}/moderated?${params}`, {
             credentials: "include",
+            signal,
         });
         if (!res.ok) throw new Error();
         return await res.json();
     } catch (e) {
-        console.error("getModeratedAuthors error:", e);
+        if (!signal?.aborted) console.error("getModeratedAuthors error:", e);
         return null;
     }
 };
