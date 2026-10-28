@@ -29,6 +29,7 @@ ChartJS.register(
     Legend,
     Filler,
 );
+ChartJS.defaults.font.family = 'Inra, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 interface ViewsChartProps {
     data: TimelineItem[];

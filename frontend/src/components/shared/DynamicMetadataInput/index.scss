@@ -164,7 +164,7 @@
     background: #f1f5f9;
     border-radius: 10px;
     font-size: 12px;
-    font-family: 'Monaco', 'Menlo', monospace;
+    font-family: var(--font-family-base);
     color: #475569;
     border: 1px solid #e2e8f0;
     overflow-wrap: anywhere;

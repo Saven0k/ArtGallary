@@ -45,7 +45,7 @@
         font-weight: 400;
     }
     &__field--code input {
-        font-family: monospace;
+        font-family: var(--font-family-base);
         letter-spacing: 0.06em;
     }
     &__create,
@@ -113,7 +113,7 @@
     }
     &__code {
         white-space: nowrap;
-        font-family: monospace;
+        font-family: var(--font-family-base);
         font-size: 15px;
         letter-spacing: 0.04em;
     }

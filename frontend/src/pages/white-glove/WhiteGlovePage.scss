@@ -31,7 +31,7 @@
     }
 
     &__hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
-    h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(38px, 3.34vw, 64px); margin: 6px 0 30px; letter-spacing: -.035em; }
+    h1 { font-family: var(--font-family-base); font-size: clamp(38px, 3.34vw, 64px); margin: 6px 0 30px; letter-spacing: -.035em; }
     &__lead { max-width: 750px; margin-bottom: 36px; font-size: clamp(18px, 1.35vw, 26px); }
     &__hero-copy > &__button { margin-top: auto; }
 
