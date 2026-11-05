@@ -13,14 +13,14 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 30px 32px 30px 20px;
+        padding: 16px 18px;
         background: transparent;
         border: none;
         cursor: pointer;
         color: var(--neutral-black-900);
         text-align: left;
         transition: background 0.2s;
-        min-height: 100px;
+        min-height: 60px;
 
         &:hover {
             background: rgba(0, 0, 0, 0.03);
@@ -30,14 +30,14 @@
     &__question-text {
         flex: 1;
         padding-right: 16px;
-        font-size: var(--font-body-medium);
+        font-size: 16px;
         font-weight: var(--font-weight-medium);
     }
 
     &__icon {
         flex-shrink: 0;
-        width: 40px;
-        height: 40px;
+        width: 24px;
+        height: 24px;
         transition: transform 0.3s ease;
 
         &--rotated {
@@ -51,52 +51,52 @@
         transition: max-height 0.35s ease, padding 0.3s ease;
 
         &--expanded {
-            max-height: 400px;
+            max-height: none;
         }
     }
 
     &__answer {
-        padding: 40px;
+        padding: 0 18px 18px;
     }
 
     &__answer-text {
-        font-size: var(--font-body-large);
-        line-height: var(--line-height-medium);
+        font-size: 15px;
+        line-height: 1.55;
         color: var(--neutral-grey-800);
         margin: 0;
     }
 
     @media (max-width: 992px) {
         .faq-item__question {
-            padding: 26px 28px 26px 20px;
-            min-height: 88px;
+            padding: 14px 16px;
+            min-height: 56px;
         }
 
         .faq-item__icon {
-            width: 36px;
-            height: 36px;
+            width: 24px;
+            height: 24px;
         }
 
         .faq-item__answer {
-            padding: 32px;
+            padding: 0 16px 16px;
         }
 
         .faq-item__answer-text {
-            font-size: 16px;
+            font-size: 15px;
         }
     }
 
     @media (max-width: 768px) {
         .faq-item__question {
-            min-height: 64px;
-            padding: 16px;
+            min-height: 52px;
+            padding: 12px;
             gap: 12px;
         }
 
         .faq-item__question-text {
             min-width: 0;
             padding-right: 0;
-            font-size: 16px;
+            font-size: 15px;
             line-height: 1.5;
             overflow-wrap: anywhere;
         }
@@ -111,11 +111,11 @@
         }
 
         .faq-item__answer {
-            padding: 0 16px 20px;
+            padding: 0 12px 14px;
         }
 
         .faq-item__answer-text {
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.65;
             overflow-wrap: anywhere;
         }

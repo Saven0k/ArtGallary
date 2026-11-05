@@ -1,12 +1,12 @@
 .support {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 20px;
     max-width: 1165px;
     width: 100%;
     background: var(--brand-gold-light);
     border-radius: var(--radius-xl);
-    padding: 44px;
+    padding: 28px;
 
     &__header {
         display: flex;
@@ -15,14 +15,14 @@
     }
 
     &__title {
-        font-size: var(--font-h5);
+        font-size: 24px;
         font-weight: var(--font-weight-medium);
         color: var(--neutral-black-900);
         margin: 0;
     }
 
     &__subtitle {
-        font-size: var(--font-label);
+        font-size: 15px;
         color: var(--neutral-grey-600);
         margin: 0;
     }
@@ -30,27 +30,27 @@
     &__content {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 12px;
     }
 
     &__contact {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 16px 20px;
+        padding: 12px 16px;
         background: #fff;
         border-radius: var(--radius-m);
     }
 
     &__contact-label {
-        font-size: var(--font-label);
+        font-size: 15px;
         font-weight: var(--font-weight-medium);
         color: var(--neutral-grey-600);
         min-width: 80px;
     }
 
     &__contact-value {
-        font-size: var(--font-label);
+        font-size: 15px;
         color: var(--neutral-black-900);
         text-decoration: none;
         transition: color 0.2s ease;
@@ -64,20 +64,20 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 16px 20px;
+        padding: 12px 16px;
         background: #fff;
         border-radius: var(--radius-m);
     }
 
     &__hours-label {
-        font-size: var(--font-label);
+        font-size: 15px;
         font-weight: var(--font-weight-medium);
         color: var(--neutral-grey-600);
         min-width: 80px;
     }
 
     &__hours-value {
-        font-size: var(--font-label);
+        font-size: 15px;
         color: var(--neutral-black-900);
     }
 
@@ -87,7 +87,7 @@
         border: none;
         border-radius: var(--radius-full);
         background: var(--brand-primary-gold);
-        font-size: var(--font-label);
+        font-size: 15px;
         font-weight: var(--font-weight-medium);
         color: #fff;
         cursor: pointer;
@@ -110,7 +110,7 @@
         gap: 28px;
 
         .support__title {
-            font-size: 24px;
+            font-size: 20px;
         }
 
         .support__contact,
@@ -120,8 +120,8 @@
     }
 
     @media (max-width: 992px) {
-        padding: 36px 32px;
-        gap: 24px;
+        padding: 24px;
+        gap: 16px;
 
         .support__title {
             font-size: 22px;
@@ -147,21 +147,21 @@
 
     @media (max-width: 768px) {
         min-width: 0;
-        gap: 24px;
-        padding: 24px 16px;
+        gap: 16px;
+        padding: 18px 14px;
         border-radius: var(--radius-l);
 
         .support__title {
-            font-size: 24px;
+            font-size: 20px;
         }
 
         .support__subtitle {
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.6;
         }
 
         .support__content {
-            gap: 16px;
+            gap: 12px;
         }
 
         .support__contact,
@@ -169,7 +169,7 @@
             flex-direction: column;
             align-items: flex-start;
             gap: 4px;
-            padding: 16px;
+            padding: 12px;
         }
 
         .support__contact-label,
@@ -182,7 +182,7 @@
         .support__contact-value,
         .support__hours-value {
             max-width: 100%;
-            font-size: 16px;
+            font-size: 14px;
             line-height: 1.6;
             overflow-wrap: anywhere;
         }
@@ -195,9 +195,9 @@
 
         .support__button {
             width: 100%;
-            min-height: 48px;
+            min-height: 44px;
             padding: 12px 20px;
-            font-size: 16px;
+            font-size: 14px;
             text-align: center;
         }
     }

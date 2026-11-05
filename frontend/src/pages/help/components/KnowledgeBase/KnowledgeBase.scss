@@ -1,12 +1,12 @@
 .knowledge-base {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 20px;
     max-width: 1165px;
     width: 100%;
     background: var(--brand-gold-light);
     border-radius: var(--radius-xl);
-    padding: 44px;
+    padding: 28px;
 
     &__header {
         display: flex;
@@ -15,14 +15,14 @@
     }
 
     &__title {
-        font-size: var(--font-h5);
+        font-size: 24px;
         font-weight: var(--font-weight-medium);
         color: var(--neutral-black-900);
         margin: 0;
     }
 
     &__subtitle {
-        font-size: var(--font-label);
+        font-size: 15px;
         color: var(--neutral-grey-600);
         margin: 0;
     }
@@ -30,14 +30,14 @@
     &__list {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 12px;
     }
 
     &__card {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        padding: 20px 24px;
+        padding: 14px 16px;
         background: #fff;
         border-radius: var(--radius-m);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -49,7 +49,7 @@
     }
 
     &__card-title {
-        font-size: var(--font-label);
+        font-size: 15px;
         font-weight: var(--font-weight-medium);
         color: var(--neutral-black-900);
         margin: 0;
@@ -66,7 +66,7 @@
         align-items: center;
         gap: 4px;
         margin-top: 8px;
-        font-size: var(--font-label);
+        font-size: 15px;
         font-weight: var(--font-weight-medium);
         color: var(--brand-primary-gold);
         text-decoration: none;
@@ -78,21 +78,21 @@
     }
 
     @media (max-width: 1200px) {
-        padding: 40px;
-        gap: 28px;
+        padding: 24px;
+        gap: 20px;
 
         .knowledge-base__title {
-            font-size: 24px;
+            font-size: 20px;
         }
 
         .knowledge-base__card {
-            padding: 18px 22px;
+            padding: 14px 16px;
         }
     }
 
     @media (max-width: 992px) {
-        padding: 36px 32px;
-        gap: 24px;
+        padding: 24px;
+        gap: 16px;
 
         .knowledge-base__title {
             font-size: 22px;
@@ -107,47 +107,47 @@
         }
 
         .knowledge-base__card {
-            padding: 16px 20px;
+            padding: 14px;
         }
     }
 
     @media (max-width: 768px) {
         min-width: 0;
-        gap: 24px;
-        padding: 24px 16px;
+        gap: 16px;
+        padding: 18px 14px;
         border-radius: var(--radius-l);
 
         .knowledge-base__title {
-            font-size: 24px;
+            font-size: 20px;
         }
 
         .knowledge-base__subtitle {
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.6;
         }
 
         .knowledge-base__list {
-            gap: 16px;
+            gap: 12px;
         }
 
         .knowledge-base__card {
             min-width: 0;
-            padding: 20px 16px;
+            padding: 14px 12px;
         }
 
         .knowledge-base__card-title {
-            font-size: 17px;
+            font-size: 15px;
             line-height: 1.4;
         }
 
         .knowledge-base__card-description {
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.6;
         }
 
         .knowledge-base__card-link {
             min-height: 44px;
-            font-size: 15px;
+            font-size: 14px;
         }
     }
 }

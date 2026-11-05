@@ -1,20 +1,21 @@
 .help-sidebar {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 12px;
     width: 100%;
-    max-width: 571px;
+    max-width: 300px;
+    flex-shrink: 0;
 
     &__card {
         display: flex;
         align-items: center;
-        gap: 20px;
-        padding: 37px 44px;
+        gap: 12px;
+        padding: 18px;
         background: #fff;
         border: 1px solid #e5e5e5;
         border-radius: var(--radius-m);
-        box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.25);
-        cursor: default;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        cursor: pointer;
 
         &--active {
             background: var(--brand-gold-light);
@@ -34,35 +35,36 @@
     }
 
     &__svg {
-        width: 52px;
-        height: 52px;
+        width: 36px;
+        height: 36px;
         color: var(--brand-gold-light);
     }
 
     &__title {
+        font-size: 16px;
+        line-height: 1.4;
         font-weight: var(--font-weight-medium);
         color: var(--neutral-black-900);
         text-align: start;
     }
 
     &__description {
-        font-size: var(--font-label);
+        font-size: 14px;
         color: var(--neutral-grey-600);
         margin: 0;
         text-align: start;
     }
 
     @media (max-width: 1200px) {
-        max-width: 100%;
 
         .help-sidebar__card {
-            padding: 32px 36px;
-            gap: 18px;
+            padding: 18px;
+            gap: 12px;
         }
 
         .help-sidebar__svg {
-            width: 46px;
-            height: 46px;
+            width: 36px;
+            height: 36px;
         }
     }
 
@@ -77,16 +79,16 @@
     }
 
     @media (max-width: 992px) {
-        gap: 20px;
+        gap: 12px;
 
         .help-sidebar__card {
-            padding: 26px 28px;
-            gap: 16px;
+            padding: 16px;
+            gap: 12px;
         }
 
         .help-sidebar__svg {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
         }
 
         .help-sidebar__title {
@@ -106,8 +108,8 @@
         .help-sidebar__card {
             flex: 0 1 auto;
             min-width: 0;
-            padding: 18px 16px;
-            gap: 16px;
+            padding: 12px;
+            gap: 12px;
             cursor: pointer;
             box-shadow: 0 3px 12px rgba(0, 0, 0, .06);
         }
@@ -129,12 +131,12 @@
 
         .help-sidebar__title {
             margin-bottom: 4px;
-            font-size: 17px;
+            font-size: 15px;
             line-height: 1.4;
         }
 
         .help-sidebar__description {
-            font-size: 14px;
+            font-size: 13px;
             line-height: 1.5;
         }
     }

@@ -6,7 +6,7 @@ import ScalesImage from "./icons/SclesImage.svg";
 import HumanImage from "./icons/humanImage.svg";
 import SettingsImage from "./icons/SettingsImage.svg";
 
-import { BrushIcon, NotificationIcon, PictureIcon, ScalesIcon } from "./icons/Icons";
+import { BrushIcon, PictureIcon, ScalesIcon } from "./icons/Icons";
 
 export const translations = {
   ru: {
@@ -164,34 +164,6 @@ export const translations = {
             title: 'Арт-консультация и помощь',
             description: 'Помощь при подборе картин для вас',
             icon: PictureIcon,
-            img: "",
-            list: [
-              {
-                icon: "1",
-                title: "Создай профиль художника",
-                description: "Заполните информацию о себе: добавьте фотографию, краткую биографию, расскажите о своем творческом пути, образовании, технике и вдохновении. Чем подробнее оформлен профиль, тем больше доверия он вызывает у покупателей."
-              },
-              {
-                icon: "2",
-                title: "Загрузи свои работы",
-                description: "Используйте качественные фотографии при хорошем освещении. Изображение должно быть четким, без посторонних предметов и цветовых искажений."
-              },
-              {
-                icon: "3",
-                title: "Дождитесь модерации",
-                description: "Каждая работа проходит проверку перед публикацией. Обычно модерация занимает до 24 часов. Если работа будет отклонена, вы получите уведомление с причиной и сможете внести изменения."
-              },
-              {
-                icon: "4",
-                title: "Продвигайте свои работы",
-                description: "Регулярно публикуйте новые произведения, участвуйте в выставках платформы, делитесь ссылками на свои работы в социальных сетях и рассказывайте о своем творчестве."
-              },
-            ]
-          },
-          {
-            title: 'Новости арт-рынка и полезные статьи',
-            description: 'Обзоры картин и события в мире искусства',
-            icon: NotificationIcon,
             img: "",
             list: [
               {
@@ -413,34 +385,6 @@ export const translations = {
                 description: "Regularly publish new works, participate in platform exhibitions, share links to your works on social networks and talk about your creativity."
               },
             ]
-          },
-          {
-            title: 'Art Market News & Articles',
-            description: 'Art reviews and events in the art world',
-            icon: NotificationIcon,
-            img: "",
-            list: [
-              {
-                icon: "1",
-                title: "Create an author profile",
-                description: "Fill in your information: add a photo, a short biography, tell about your creative journey, education, technique and inspiration. The more detailed your profile is, the more trust it inspires in buyers."
-              },
-              {
-                icon: "2",
-                title: "Upload your works",
-                description: "Use high-quality photos with good lighting. The image should be clear, without foreign objects and color distortions."
-              },
-              {
-                icon: "3",
-                title: "Wait for moderation",
-                description: "Each work is reviewed before publication. Moderation usually takes up to 24 hours. If your work is rejected, you will receive a notification with the reason and will be able to make changes."
-              },
-              {
-                icon: "4",
-                title: "Promote your works",
-                description: "Regularly publish new works, participate in platform exhibitions, share links to your works on social networks and talk about your creativity."
-              },
-            ]
           }
         ]
       },
@@ -616,34 +560,6 @@ export const translations = {
             title: '艺术咨询与帮助',
             description: '帮助为您挑选画作',
             icon: PictureIcon,
-            img: "",
-            list: [
-              {
-                icon: "1",
-                title: "创建艺术家简介",
-                description: "填写您的信息：添加照片、简短传记，讲述您的创作历程、教育背景、技法和灵感。简介越详细，越能赢得买家的信任。"
-              },
-              {
-                icon: "2",
-                title: "上传您的作品",
-                description: "使用光线良好的高质量照片。图像应清晰，无杂物和色彩失真。"
-              },
-              {
-                icon: "3",
-                title: "等待审核",
-                description: "每件作品在发布前都会经过审核。审核通常需要24小时。如果作品被拒绝，您将收到通知并可以修改。"
-              },
-              {
-                icon: "4",
-                title: "推广您的作品",
-                description: "定期发布新作品，参与平台展览，在社交网络上分享作品链接，并分享您的创作故事。"
-              },
-            ]
-          },
-          {
-            title: '艺术市场新闻与文章',
-            description: '艺术评论和艺术界事件',
-            icon: NotificationIcon,
             img: "",
             list: [
               {

@@ -1,7 +1,7 @@
 .faq-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 24px;
+    gap: 10px;
 
     @media (max-width: 768px) {
         gap: 10px;
@@ -20,18 +20,18 @@
 }
 
 .faq-tab {
-    min-height: 48px;
+    min-height: 44px;
     max-width: 100%;
     height: auto;
-    padding: 9px 20px;
+    padding: 8px 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: #ffffff;
     border: 2px solid var(--neutral-grey-800);
-    border-radius: 16px;
+    border-radius: 10px;
     color: var(--neutral-grey-600);
-    font-size: var(--font-label);
+    font-size: 14px;
     cursor: pointer;
     transition:
         background 0.2s ease,
@@ -63,16 +63,16 @@
     @media (max-width: 992px) {
         min-height: 44px;
         padding: 8px 18px;
-        font-size: 14px;
+        font-size: 13px;
     }
 
     @media (max-width: 768px) {
-        flex: 1 1 120px;
+        flex: 1 1 96px;
         min-width: 44px;
         height: auto;
         min-height: 44px;
-        padding: 10px 14px;
-        font-size: 14px;
+        padding: 8px 10px;
+        font-size: 13px;
         border-radius: 12px;
     }
 
