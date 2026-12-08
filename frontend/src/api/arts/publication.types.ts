@@ -56,3 +56,9 @@ export interface PublicationDetails {
     year?: number;
     rentalOptIn: boolean;
 }
+
+export interface PublicationDisplay {
+    type: string;
+    category?: string;
+    fields: { key: string; label: string; values: string[] }[];
+}

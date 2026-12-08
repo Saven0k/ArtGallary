@@ -19,6 +19,7 @@ import { AuthorFollow } from './author-follow.model';
 import { FilesService } from '../files/files.service';
 import { PasswordService } from '../password/password.service';
 import { Art, ART_STATUS } from '../arts/arts.model';
+import { describePublication } from '../arts/publication-details';
 import { Genre } from '../genres/genre.model';
 import { Style } from '../styles/styles.model';
 import { Profession } from 'src/professions/profession.model';
@@ -593,7 +594,7 @@ export class AuthorsService {
     authorId: number,
     lang: string = 'ru',
     includePrivate = false,
-  ): Promise<Art[]> {
+  ) {
     this.log('getArtsByAuthor', { authorId, lang });
 
     const author = await this.authorProfileModel.findOne({
@@ -609,7 +610,7 @@ export class AuthorsService {
     });
     if (!author) return [];
 
-    return this.artRepository.findAll({
+    const arts = await this.artRepository.findAll({
       where: {
         author_id: author.user_id,
         ...(!includePrivate && {
@@ -625,6 +626,10 @@ export class AuthorsService {
       ],
       order: [['createdAt', 'DESC']],
     });
+    return arts.map((art) => ({
+      ...art.toJSON<Art>(),
+      publication_display: describePublication(art.publication_details, lang),
+    }));
   }
 
   async moderateAuthor(

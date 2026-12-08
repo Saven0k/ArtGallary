@@ -1,4 +1,4 @@
-import { parsePublicationDetails, publicationCatalog } from './publication-details';
+import { describePublication, parsePublicationDetails, publicationCatalog } from './publication-details';
 
 const painting = {
   version: publicationCatalog.schemaVersion,
@@ -13,6 +13,25 @@ const painting = {
 };
 
 describe('artwork publication details', () => {
+  it('resolves stored selections in the requested language and omits unrelated fields', () => {
+    expect(describePublication(null, 'ru')).toBeNull();
+    expect(describePublication(painting, 'en')).toMatchObject({
+      type: 'Painting',
+      fields: [
+        { key: 'technique', values: ['Ebru'] },
+        { key: 'support', values: ['Canvas · Primed'] },
+      ],
+    });
+    expect(describePublication({
+      ...painting,
+      artTypeId: 'sculpture',
+      categoryId: 'small-scale-sculpture',
+    }, 'zh')).toMatchObject({
+      type: '雕塑',
+      fields: [],
+    });
+  });
+
   it('accepts a legacy publication and keeps a canvas attribute independent of the format', () => {
     expect(parsePublicationDetails()).toBeNull();
     expect(parsePublicationDetails(JSON.stringify(painting))).toEqual(painting);

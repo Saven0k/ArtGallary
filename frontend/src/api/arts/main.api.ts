@@ -3,7 +3,7 @@ import { apiFetch } from '../request';
 import { BASE_URL_API } from "../main.api";
 import type { Genre } from "../genres/main.api";
 import type { Style } from "../styles/main.api";
-import type { PublicationCatalog, PublicationDetails } from './publication.types';
+import type { PublicationCatalog, PublicationDetails, PublicationDisplay } from './publication.types';
 
 const BASE_URL = `${BASE_URL_API}/arts`;
 
@@ -26,6 +26,24 @@ export const ART_STATUS = {
 
 export type ArtStatus = typeof ART_STATUS[keyof typeof ART_STATUS];
 
+export interface ArtModeration {
+    moderate?: boolean;
+    moderator_id?: number | null;
+    moderated_at?: string | null;
+    errors?: Record<string, string>;
+    comment?: string | null;
+}
+
+export const parseArtModeration = (raw?: string | ArtModeration | null): ArtModeration | null => {
+    if (!raw) return null;
+    if (typeof raw !== 'string') return raw;
+    try {
+        return JSON.parse(raw);
+    } catch {
+        return null;
+    }
+};
+
 export const ART_STATUS_LABEL_KEY: Record<ArtStatus, string> = {
     [ART_STATUS.ON_SALE]: "onSale",
     [ART_STATUS.SOLD]: "sold",
@@ -45,8 +63,9 @@ export interface Art {
     views?: number;
     specifications: string;
     publication_details?: PublicationDetails | null;
+    publication_display?: PublicationDisplay | null;
     date_published: string;
-    moderate?: string;
+    moderate?: string | ArtModeration | null;
     status: ArtStatus;
     is_adult?: boolean;
     score?: number;
@@ -61,6 +80,7 @@ export interface Art {
     author?: {
         id: number;
         user_id: number;
+        avatar_path?: string | null;
         user?: {
             id: number;
             name: string;

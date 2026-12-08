@@ -33,6 +33,7 @@ const LazyHomePage = lazy(() => import('./pages/home/HomePage'))
 const LazyProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
 
 const LazyArtsPage = lazy(() => import('./pages/arts/ArtsPage'));
+const LazyMyArtsPage = lazy(() => import('./pages/arts/MyArtsPage'));
 const LazyResetPasswordPage = lazy(() => import('./pages/auth/ResetPassword/ResetPasswordPage'));
 const LazyArtPage = lazy(() => import("./pages/arts/ArtPage"));
 const LazyArtEditPage = lazy(() => import('./pages/arts/ArtEditPage'));
@@ -92,6 +93,7 @@ function App() {
                         { }
                         { }
                         <Route path="/arts/new" element={<LazyArtEditPage />} />
+                        <Route path="/arts/my" element={<LazyMyArtsPage />} />
                         <Route path="/arts/my/edit/:id" element={<LazyArtEditPage />} />
                       </Route>
 

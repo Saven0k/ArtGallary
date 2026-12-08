@@ -11,15 +11,16 @@ interface ArtImageProps {
     isAdult?: boolean;
     className?: string;
     href?: string;
+    loading?: 'eager' | 'lazy';
 }
 
-const ArtImage = ({ src, alt, isAdult = false, className = '', href }: ArtImageProps) => {
+const ArtImage = ({ src, alt, isAdult = false, className = '', href, loading = 'lazy' }: ArtImageProps) => {
     const { canViewAdult, isGuest, isLoading, requestVerification } = useContext(AgeContext);
     const { language } = useLanguage();
     const t = ageVerificationModalTranslations[language];
     const allowed = !isAdult || canViewAdult;
     const source = isAdult && isGuest && allowed ? `${src}${src.includes('?') ? '&' : '?'}age_confirmed=1` : src;
-    const image = allowed ? <img src={source} alt={alt} loading="lazy" /> : null;
+    const image = allowed ? <img src={source} alt={alt} loading={loading} /> : null;
     return <span className={`art-image ${className}`}>
         {allowed ? (href ? <Link className="art-image__link" to={href}>{image}</Link> : image) : (
             <span className="art-image__locked">

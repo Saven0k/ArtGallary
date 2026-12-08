@@ -15,9 +15,10 @@ import { formatArtPrice } from '../../../../utils/art-price';
 export interface ArtCardProps {
     art_id: number;
     art: Art;
+    compact?: boolean;
 }
 
-const ArtCard = ({ art_id, art }: ArtCardProps) => {
+const ArtCard = ({ art_id, art, compact = false }: ArtCardProps) => {
     const { language } = useLanguage();
     const t = artCardTranslations[language];
 
@@ -26,6 +27,10 @@ const ArtCard = ({ art_id, art }: ArtCardProps) => {
     const { showNotification } = useNotification();
     const isLiked = isArtLiked(art_id);
     const inCart = isInCart(art_id);
+    const dimensions = art.publication_details?.dimensions;
+    const size = [dimensions?.width, dimensions?.height, dimensions?.depth].filter((value) => value != null).join(' × ');
+    const material = art.publication_display?.fields.find(({ key }) => key === 'material')?.values.join(', ');
+    const specs = compact ? [material || art.specifications, size].filter(Boolean).join(' · ') : art.specifications;
     const [busy, setBusy] = useState(false);
     const [likesCount, setLikesCount] = useState(art.likes ?? 0);
     const previousLiked = useRef(isLiked);
@@ -51,7 +56,7 @@ const ArtCard = ({ art_id, art }: ArtCardProps) => {
     };
 
     return (
-        <article className="art-card">
+        <article className={`art-card${compact ? ' art-card--compact' : ''}`}>
             <div className="art-card__image-wrapper">
                 <ArtImage
                     src={art.image_path}
@@ -64,14 +69,14 @@ const ArtCard = ({ art_id, art }: ArtCardProps) => {
 
             <div className="art-card__content">
                 <div className="art-card__top">
-                    <span className="art-card__price" title={art.display_price?.rate_date ? `${formatArtPrice({ ...art, display_price: undefined }, language)} · ${art.display_price.rate_date}` : undefined}>
+                    {!compact && <span className="art-card__price" title={art.display_price?.rate_date ? `${formatArtPrice({ ...art, display_price: undefined }, language)} · ${art.display_price.rate_date}` : undefined}>
                         {formatArtPrice(art, language) ?? t.priceOnRequest}
-                    </span>
+                    </span>}
                     <span className="art-card__title">{art.title}</span>
                     <span className="art-card__author">
                         {art.author?.user?.surname} {art.author?.user?.name}
                     </span>
-                    <span className="art-card__materials">{art.specifications || t.noSpecs}</span>
+                    {(!compact || specs) && <span className="art-card__materials">{specs || t.noSpecs}</span>}
                 </div>
 
                 <div className="art-card__actions">

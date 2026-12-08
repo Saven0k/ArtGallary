@@ -1,14 +1,13 @@
 import { useContext, useEffect, useState } from 'react';
 import { AgeContext } from '../../context/contexts';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { getArtById, incrementView, type Art } from '../../api/arts/main.api';
-import SimilarArts from '../../components/shared/Arts/SimilarArts/SimilarArts';
-import ArtCard from '../../components/shared/Arts/ArtCard/ArtCard';
+import ArtDetail from '../../components/shared/Arts/ArtDetail/ArtDetail';
 import Navigation from '../../components/layout/Navigation/Navigation';
 import NotFoundPage from '../NotFoundPage';
 import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../hooks/useLanguage';
-import './ArtsPages.scss';
+import { commonTranslations } from '../../lang';
 
 const ArtPage = () => {
     const { id } = useParams();
@@ -27,19 +26,16 @@ const ArtPage = () => {
         });
         return () => { active = false; };
     }, [id, language]);
+    const viewableArtId = art && (!art.is_adult || canViewAdult) ? art.id : null;
     useEffect(() => {
-        if (art && (!art.is_adult || canViewAdult)) void incrementView(art.id);
-    }, [art, canViewAdult]);
-    if (loading) return <main className="page">…</main>;
+        if (viewableArtId) void incrementView(viewableArtId);
+    }, [viewableArtId]);
+    if (loading) return <main className="page" role="status">{commonTranslations[language].loading}</main>;
     if (!art) return <NotFoundPage />;
     const owner = user && (user.role === 'admin' || art.author_id === user.id || art.author?.user_id === user.id);
-    return <main className="page artwork-page"><Navigation /><div className="artwork-page__container"><h1>{art.title}</h1><div className="artwork-page__feature"><ArtCard art={art} art_id={art.id} /></div><p className="artwork-page__description">{art.description}</p>
-        <div className="artwork-page__links">
-            {art.author_id && <Link to={`/authors/${art.author_id}`}>{art.author?.user?.surname} {art.author?.user?.name}</Link>}
-            {owner && <Link to={`/arts/my/edit/${art.id}`}>{language === 'ru' ? 'Редактировать' : language === 'zh' ? '编辑' : 'Edit'}</Link>}
-        </div>
-        <SimilarArts artId={art.id} />
-        </div>
+    return <main className="artwork-page">
+        <Navigation currentLabel={art.title} backTo="/arts" />
+        <ArtDetail key={art.id} art={art} canEdit={Boolean(owner)} canSeeImage={Boolean(viewableArtId)} />
     </main>;
 };
 export default ArtPage;

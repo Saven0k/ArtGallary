@@ -10,7 +10,7 @@ interface BreadcrumbItem {
     isActive: boolean;
 }
 
-const Navigation = () => {
+const Navigation = ({ currentLabel, backTo }: { currentLabel?: string; backTo?: string }) => {
     const location = useLocation();
     const { language } = useLanguage();
     const t = navigationTranslations[language].navigation;
@@ -54,7 +54,7 @@ const Navigation = () => {
 
 
             const decodedSegment = decodeURIComponent(segment);
-            const label = routeMap[currentPath] || decodedSegment;
+            const label = (isLast && currentLabel) || routeMap[currentPath] || decodedSegment;
 
             breadcrumbs.push({
                 path: currentPath,
@@ -75,20 +75,24 @@ const Navigation = () => {
         window.history.back();
     };
 
+    const backContent = <>
+        <img src={ArrowLeftIcon} alt="" className="navigation__back-icon" />
+        <span className="navigation__back-text">{t.back}</span>
+    </>;
+
     return (
         <div className="navigation">
-            {showBackButton && (
+            {showBackButton && (backTo ? <Link className="navigation__back" to={backTo}>{backContent}</Link> : (
                 <button className="navigation__back" onClick={handleGoBack}>
-                    <img src={ArrowLeftIcon} alt={t.backArrow} className="navigation__back-icon" />
-                    <span className="navigation__back-text">{t.back}</span>
+                    {backContent}
                 </button>
-            )}
+            ))}
 
             <div className="navigation__path">
                 {breadcrumbs.map((item, index) => (
                     <span key={item.path} className="navigation__path-item">
                         {item.isActive ? (
-                            <span className="navigation__path-name navigation__path-name--active">
+                            <span className="navigation__path-name navigation__path-name--active" aria-current="page">
                                 {item.label}
                             </span>
                         ) : (

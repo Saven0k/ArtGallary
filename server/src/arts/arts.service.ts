@@ -36,7 +36,7 @@ import { NotificationType } from 'src/notifications/notification.model';
 import { NotificationService } from 'src/notifications/notification.service';
 import { LocationService } from '../location/location.service';
 import { Role } from '../auth/enums/role.enum';
-import { parsePublicationDetails } from './publication-details';
+import { describePublication, parsePublicationDetails } from './publication-details';
 
 type Lang = 'ru' | 'en' | 'zh';
 type FilterType = 'all' | 'moderated' | 'unmoderated';
@@ -154,23 +154,22 @@ export class ArtsService {
     const art = await this.getArtById(id, lang);
     if (!art)
       throw new HttpException('Картина не найдена', HttpStatus.NOT_FOUND);
-    if (
-      user &&
+    const canManage = user &&
       (user.role === Role.Admin ||
         user.role === Role.Moderator ||
-        art.author_id === user.id)
-    )
-      return art;
+        art.author_id === user.id);
     if (
-      art.moderate?.moderate !== true ||
-      art.status === ART_STATUS.ARCHIVED ||
-      !art.author ||
-      art.author.is_deleted ||
-      art.author.user?.is_deleted
+      !canManage &&
+      (art.moderate?.moderate !== true ||
+        art.status === ART_STATUS.ARCHIVED ||
+        !art.author ||
+        art.author.is_deleted ||
+        art.author.user?.is_deleted)
     ) {
       throw new HttpException('Картина не найдена', HttpStatus.NOT_FOUND);
     }
-    return art;
+    const display = describePublication(art.publication_details, lang);
+    return display ? { ...art, publication_display: display } : art;
   }
 
   getAllArts(page = 1, limit = 12, lang: Lang = 'ru') {
@@ -672,9 +671,10 @@ export class ArtsService {
       ],
     });
 
-    return similar.map((a) =>
-      this.formatArtWithLocation(a.toJSON<Art>(), lang),
-    );
+    return similar.map((item) => ({
+      ...this.formatArtWithLocation(item.toJSON<Art>(), lang),
+      publication_display: describePublication(item.publication_details, lang),
+    }));
   }
 
   async incrementArtShares(

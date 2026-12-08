@@ -52,6 +52,12 @@ export interface PublicationDetails {
   rentalOptIn: boolean;
 }
 
+export interface PublicationDisplay {
+  type: string;
+  category?: string;
+  fields: { key: string; label: string; values: string[] }[];
+}
+
 export const publicationCatalog: PublicationCatalog = {
   schemaVersion: catalog.schemaVersion,
   maxMultiple: 20,
@@ -86,6 +92,40 @@ function optionById(options: Option[], id: unknown): Option | undefined {
       if (child) return child;
     }
   }
+}
+
+function branchFields(type: ArtType, category?: Branch): Field[] {
+  const fields = type.fields ?? [];
+  return category
+    ? [...fields.filter((field) => field.inheritToCategories), ...(category.fields ?? [])]
+    : fields;
+}
+
+export function describePublication(
+  details: PublicationDetails | null | undefined,
+  language: string,
+): PublicationDisplay | null {
+  if (!details) return null;
+  const type = publicationCatalog.artTypes.find((branch) => branch.id === details.artTypeId);
+  if (!type) return null;
+  const category = type.categories?.find((branch) => branch.id === details.categoryId);
+  const lang = language === 'zh' || language === 'ch' ? 'ch' : language === 'en' ? 'en' : 'ru';
+  return {
+    type: type.label[lang],
+    ...(category && { category: category.label[lang] }),
+    fields: branchFields(type, category).flatMap((field) => {
+      const values = (details.fields?.[field.key] ?? []).flatMap((selection) => {
+        const option = optionById(field.options, selection.optionId);
+        if (!option || option.isNone) return [];
+        const format = option.childSelect === 'format'
+          ? option.children?.find((item) => item.id === selection.formatId && !item.isNone)?.label[lang]
+          : undefined;
+        const attribute = option.attributeOptions?.find((item) => item.id === selection.attributeId)?.label[lang];
+        return [[option.label[lang], format, attribute].filter(Boolean).join(' · ')];
+      });
+      return values.length ? [{ key: field.key, label: field.label[lang], values }] : [];
+    }),
+  };
 }
 
 function readSelections(field: Field, value: unknown): Selection[] {
@@ -131,9 +171,7 @@ export function parsePublicationDetails(raw?: string): PublicationDetails | null
   if (!type) invalid();
   const category = type.categories?.find((branch) => branch.id === value.categoryId);
   if (type.categories?.length ? !category : value.categoryId !== undefined) invalid();
-  const fields = category
-    ? [...(type.fields ?? []).filter((field) => field.inheritToCategories), ...(category.fields ?? [])]
-    : type.fields ?? [];
+  const fields = branchFields(type, category);
   const selections: PublicationDetails['fields'] = {};
   for (const [key, entries] of Object.entries(record(value.fields))) {
     const field = fields.find((candidate) => candidate.key === key);

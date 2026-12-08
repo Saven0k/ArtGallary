@@ -120,7 +120,7 @@ export const sidebarTranslations = {
 
         author: {
             myProfile: 'My Profile',
-            myPaintings: 'My Paintings',
+            myPaintings: 'My artworks',
             addPainting: 'Add Painting',
             help: 'Help'
         },

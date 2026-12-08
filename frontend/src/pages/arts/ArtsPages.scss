@@ -1,5 +1,4 @@
-.gallery-page,
-.artwork-page {
+.gallery-page {
     padding-bottom: 64px;
 
     &__container {
@@ -28,6 +27,84 @@
             padding: 0 16px;
         }
     }
+}
+
+.my-arts {
+    &__create.gallery-page__create {
+        background: var(--nav-brown);
+        border-color: var(--nav-brown);
+        color: #fff;
+        &:hover { background: #4a3829; }
+    }
+
+    &__message {
+        padding: clamp(24px, 5vw, 64px) 16px;
+        border: 1px solid var(--neutral-grey);
+        border-radius: var(--radius-l);
+        background: var(--overlay-gold);
+        color: var(--nav-brown);
+        text-align: center;
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        height: 100%;
+        border: 1px solid var(--neutral-grey);
+        border-radius: var(--radius-l);
+        background: #fff;
+    }
+
+    &__image { aspect-ratio: 4 / 3; }
+    &__image a:focus-visible { outline-offset: -4px; }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        min-width: 0;
+        padding: clamp(12px, 1.5vw, 20px);
+        h2 {
+            font-size: clamp(16px, 1.6vw, 22px);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__status {
+        padding: 3px 8px;
+        border-radius: var(--radius-s);
+        background: var(--overlay-gold);
+        color: var(--nav-brown);
+        font: 500 12px/1.35 'Segoe UI', sans-serif;
+
+        &[data-status='rejected'] { background: #fae9e9; color: #912b26; }
+        &[data-status='archived'] { background: var(--neutral-grey); color: var(--neutral-grey-800); }
+    }
+
+    &__type { color: var(--neutral-grey-600); font-size: 14px; }
+    &__price { font-weight: 600; }
+
+    &__edit, &__retry {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 5px 12px;
+        border: 1px solid var(--brand-gold-light);
+        border-radius: var(--radius-s);
+        background: transparent;
+        color: var(--nav-brown);
+        font-size: 14px;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+        &:hover { background: var(--overlay-gold); }
+    }
+    &__edit { margin-top: auto; }
+    &__retry { margin-top: 12px; }
 }
 
 .gallery-page {
@@ -124,95 +201,6 @@
 
             button {
                 padding: 10px 16px;
-            }
-        }
-    }
-}
-
-.artwork-page {
-    h1 {
-        margin-bottom: 24px;
-    }
-
-    &__feature .art-card {
-        display: grid;
-        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-
-        &__image-wrapper {
-            aspect-ratio: auto;
-            min-height: 360px;
-        }
-
-        &__image {
-            position: absolute;
-            inset: 0;
-            object-fit: contain;
-        }
-
-        &__content {
-            padding: 32px;
-        }
-
-        &__top {
-            gap: 12px;
-        }
-
-        &__price {
-            font-size: 26px;
-        }
-
-        &__title {
-            font-size: 20px;
-        }
-
-        &__author,
-        &__materials {
-            font-size: 15px;
-        }
-
-        &__actions {
-            padding-top: 24px;
-        }
-    }
-
-    &__description {
-        max-width: 900px;
-        margin: 28px 0 20px;
-        font-size: 16px;
-        line-height: 1.7;
-        white-space: pre-line;
-        overflow-wrap: anywhere;
-    }
-
-    &__links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 24px;
-
-        a {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            color: var(--brand-primary-gold);
-            overflow-wrap: anywhere;
-        }
-    }
-
-    @media (max-width: 700px) {
-        &__feature .art-card {
-            grid-template-columns: minmax(0, 1fr);
-
-            &__image-wrapper {
-                aspect-ratio: 1;
-                min-height: 0;
-            }
-
-            &__content {
-                padding: 16px;
-            }
-
-            &__price {
-                font-size: 20px;
             }
         }
     }

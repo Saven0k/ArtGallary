@@ -335,15 +335,16 @@ export const getModeratedAuthors = async (page = 1, limit = 12, lang = 'ru', pro
     }
 };
 
-export const getArtsByAuthor = async (id: number): Promise<Art[] | null> => {
+export const getArtsByAuthor = async (id: number, signal?: AbortSignal): Promise<Art[] | null> => {
     try {
         const res = await apiFetch(`${BASE_URL}/${id}/arts`, {
             credentials: "include",
+            signal,
         });
         if (!res.ok) throw new Error();
         return await res.json();
     } catch (e) {
-        console.error("getArtsByAuthor error:", e);
+        if (!signal?.aborted) console.error("getArtsByAuthor error:", e);
         return null;
     }
 };
