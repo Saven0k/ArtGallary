@@ -1,7 +1,7 @@
 
 
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
 import {
   searchCountries,
   searchCities,
@@ -18,7 +18,8 @@ import { useLanguage } from '../../../hooks/useLanguage';
 interface LocationSelectProps {
   countryValue?: string | number;
   cityValue?: number;
-  onCountryChange: (iso2: string, name: string, iso2OrId: string | number) => void;
+  onCountryChange: (iso2: string, name: string, iso2OrId: string | number, countryId: number) => void;
+  onCountryClear?: () => void;
   onCityChange: (cityId: number | null, cityName: string) => void;
   isEditing?: boolean;
   lang?: 'ru' | 'en' | 'zh';
@@ -37,11 +38,13 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
   countryValue = '',
   cityValue,
   onCountryChange,
+  onCountryClear,
   onCityChange,
   isEditing = true,
   lang: requestedLanguage,
 }) => {
   const { language } = useLanguage();
+  const fieldId = useId();
   const lang = requestedLanguage ?? language;
   const t = commonTranslations[lang];
   const [countryDisplay, setCountryDisplay] = useState('');
@@ -153,7 +156,7 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
     setCountryQuery('');
     setCountryOpen(false);
 
-    onCountryChange(country.iso2, name, country.iso2);
+    onCountryChange(country.iso2, name, country.iso2, country.id);
 
     setCityDisplay('');
     setSelectedCityId(null);
@@ -193,9 +196,10 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
   return (
     <div className="location-select">
       <div className="location-select__group" ref={countryRef}>
-        <label className="location-select__label">{t.country}</label>
+        <label className="location-select__label" htmlFor={fieldId + '-country'}>{t.country}</label>
         <div className="location-select__input-wrapper">
           <input
+            id={fieldId + '-country'}
             type="text"
             className="location-select__input"
             value={countryQuery || countryDisplay}
@@ -206,6 +210,12 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                 setCountryDisplay('');
                 setSelectedCountryCode('');
                 setCountryOpen(false);
+                setCityDisplay('');
+                setSelectedCityId(null);
+                setCityQuery('');
+                setCityOpen(false);
+                onCountryClear?.();
+                onCityChange(null, '');
               }
             }}
             onFocus={() => {
@@ -231,6 +241,13 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                 key={item.id}
                 className="location-select__item"
                 role="option"
+                tabIndex={0}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleCountrySelect(item);
+                  }
+                }}
                 onMouseDown={e => {
                   e.preventDefault();
                   handleCountrySelect(item);
@@ -244,9 +261,10 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
       </div>
 
       <div className="location-select__group" ref={cityRef}>
-        <label className="location-select__label">{t.city}</label>
+        <label className="location-select__label" htmlFor={fieldId + '-city'}>{t.city}</label>
         <div className="location-select__input-wrapper">
           <input
+            id={fieldId + '-city'}
             type="text"
             className={`location-select__input ${!selectedCountryCode ? 'location-select__input--disabled' : ''}`}
             value={cityQuery || cityDisplay}
@@ -257,6 +275,7 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                 setCityDisplay('');
                 setSelectedCityId(null);
                 setCityOpen(false);
+                onCityChange(null, '');
               }
             }}
             onFocus={() => {
@@ -284,6 +303,13 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                 key={item.id}
                 className="location-select__item"
                 role="option"
+                tabIndex={0}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleCitySelect(item);
+                  }
+                }}
                 onMouseDown={e => {
                   e.preventDefault();
                   handleCitySelect(item);

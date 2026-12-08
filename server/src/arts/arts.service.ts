@@ -36,6 +36,7 @@ import { NotificationType } from 'src/notifications/notification.model';
 import { NotificationService } from 'src/notifications/notification.service';
 import { LocationService } from '../location/location.service';
 import { Role } from '../auth/enums/role.enum';
+import { parsePublicationDetails } from './publication-details';
 
 type Lang = 'ru' | 'en' | 'zh';
 type FilterType = 'all' | 'moderated' | 'unmoderated';
@@ -69,6 +70,7 @@ export class ArtsService {
     imagePath: UploadedImage,
     artistId: number,
   ) {
+    const publicationDetails = parsePublicationDetails(dto.publication_details);
     if (
       dto.country_id &&
       !(await this.locationService.getCountryById(dto.country_id))
@@ -92,6 +94,7 @@ export class ArtsService {
       art = await this.artRepository.create(
         {
           ...this.buildArtData(dto, artistId),
+          ...(publicationDetails && { publication_details: publicationDetails }),
           image_path: fileName,
           score: 0,
           status: ART_STATUS.ON_SALE,

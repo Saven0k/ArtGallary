@@ -26,6 +26,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { ArtsService } from './arts.service';
+import { publicationCatalog, type PublicationCatalog } from './publication-details';
 import { CreateArtDto } from './dto/create-art.dto';
 import { UpdateArtDTO } from './dto/update-art.dto';
 import { ModerateArtDto } from './dto/moderate-art.dto';
@@ -55,6 +56,13 @@ import {
 @UsePipes(ValidationPipe)
 export class ArtsController {
   constructor(private readonly artsService: ArtsService) {}
+
+  @Get('publication-catalog')
+  @UseGuards(JwtAccessGuard, RolesGuard)
+  @Roles(Role.Admin, Role.Moderator, Role.Author)
+  getPublicationCatalog(): PublicationCatalog {
+    return publicationCatalog;
+  }
 
   @ApiOperation({ summary: 'Получение топ-10 картин для главной' })
   @Get('top')

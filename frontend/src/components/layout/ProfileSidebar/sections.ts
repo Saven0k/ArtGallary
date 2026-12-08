@@ -43,7 +43,7 @@ export const menuSectionsAuthor: MenuSection[] = [
     {
         titleKey: 'arts',
         items: [
-            { icon: Plus, labelKey: 'author.addPainting', path: '/arts/new' },
+            { icon: Plus, labelKey: 'author.addPainting', path: '/arts/my/create' },
             { icon: Image, labelKey: 'author.myPaintings', path: '/arts/my' },
         ],
     },

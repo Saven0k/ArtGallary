@@ -3,6 +3,7 @@ import { apiFetch } from '../request';
 import { BASE_URL_API } from "../main.api";
 import type { Genre } from "../genres/main.api";
 import type { Style } from "../styles/main.api";
+import type { PublicationCatalog, PublicationDetails } from './publication.types';
 
 const BASE_URL = `${BASE_URL_API}/arts`;
 
@@ -43,6 +44,7 @@ export interface Art {
     likes?: number;
     views?: number;
     specifications: string;
+    publication_details?: PublicationDetails | null;
     date_published: string;
     moderate?: string;
     status: ArtStatus;
@@ -92,6 +94,7 @@ export interface CreateArtData {
     currency?: CurrencyType | null;
     image_path?: File | null;
     specifications?: string;
+    publication_details?: PublicationDetails;
     date_published: string;
     author_id?: number;
     city_id?: number | null;
@@ -183,6 +186,7 @@ export const createArt = async (data: CreateArtData): Promise<Art | null> => {
         if (data.cost != null) formData.append("cost", String(data.cost));
         if (data.currency) formData.append("currency", data.currency);
         if (data.specifications) formData.append("specifications", data.specifications);
+        if (data.publication_details) formData.append('publication_details', JSON.stringify(data.publication_details));
         if (data.author_id) formData.append("author_id", String(data.author_id));
         if (data.city_id != null) formData.append("city_id", String(data.city_id));
         if (data.country_id != null) formData.append("country_id", String(data.country_id));
@@ -196,6 +200,12 @@ export const createArt = async (data: CreateArtData): Promise<Art | null> => {
         return await res.json();
     } catch (e) { console.error("createArt error:", e); return null; }
 };
+
+export async function getPublicationCatalog(signal: AbortSignal): Promise<PublicationCatalog> {
+    const res = await apiFetch(`${BASE_URL}/publication-catalog`, { credentials: 'include', signal });
+    if (!res.ok) throw new Error();
+    return res.json();
+}
 
 export const updateArt = async (id: number, data: UpdateArtData): Promise<Art | null> => {
     try {

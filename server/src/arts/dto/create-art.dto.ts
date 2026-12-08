@@ -10,6 +10,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
   ValidateIf,
 } from 'class-validator';
@@ -44,6 +45,7 @@ export class CreateArtDto {
     | number
     | null;
   @IsOptional() @IsString() specifications?: string;
+  @IsOptional() @IsString() @MaxLength(12000) publication_details?: string;
   @ValidateIf((_object, value: unknown) => value !== undefined)
   @Transform(formBoolean)
   @IsBoolean()

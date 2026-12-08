@@ -1,0 +1,1 @@
+ALTER TABLE arts ADD COLUMN IF NOT EXISTS publication_details JSONB;

@@ -16,6 +16,7 @@ import { ArtTag } from 'src/tags/art-tag.model';
 import { Country } from 'src/location/models/country.model';
 import { City } from 'src/location/models/city.model';
 import { AuthorProfile } from 'src/authors/author.model';
+import type { PublicationDetails } from './publication-details';
 
 export const ART_CURRENCIES = ['RUB', 'USD', 'CNY'] as const;
 export type CurrencyType = (typeof ART_CURRENCIES)[number] | null;
@@ -42,6 +43,7 @@ export interface ArtCreationAttrs {
   moderate: string;
   genre_id?: number;
   specifications: string;
+  publication_details?: PublicationDetails | null;
   city_id?: number | null;
   country_id?: number | null;
   style_id?: number;
@@ -101,6 +103,9 @@ export class Art extends Model<Art, ArtCreationAttrs> {
   })
   @Column({ type: DataType.TEXT })
   specifications: string;
+
+  @Column({ type: DataType.JSONB, allowNull: true })
+  publication_details: PublicationDetails | null;
 
   @ApiProperty({ example: '12.15.1941', description: 'Дата создания объекта' })
   @Column({ type: DataType.DATE, defaultValue: '2020-01-01' })
