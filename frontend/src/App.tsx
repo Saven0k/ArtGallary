@@ -91,7 +91,7 @@ function App() {
                       <Route element={<ProtectedRoute allowedRoles={['admin', 'author']} />}>
                         { }
                         { }
-                        <Route path="/arts/my/create" element={<LazyArtEditPage />} />
+                        <Route path="/arts/new" element={<LazyArtEditPage />} />
                         <Route path="/arts/my/edit/:id" element={<LazyArtEditPage />} />
                       </Route>
 

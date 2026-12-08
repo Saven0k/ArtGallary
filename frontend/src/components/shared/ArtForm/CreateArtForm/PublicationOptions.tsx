@@ -17,13 +17,14 @@ function findOption(options: CatalogOption[], id: string): CatalogOption | undef
     }
 }
 
-export function PublicationPicker({ label, display, options, caption, choose, onSelect }: {
+export function PublicationPicker({ label, display, options, caption, choose, onSelect, placeholder }: {
     label: string;
     display: string;
     options: CatalogOption[];
     caption: Caption;
     choose: string;
     onSelect: (option: CatalogOption) => boolean;
+    placeholder?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const picker = useRef<HTMLDivElement>(null);
@@ -56,6 +57,7 @@ export function PublicationPicker({ label, display, options, caption, choose, on
     }}>
         <span id={id + '-label'}>{label}</span>
         <button type="button" className="publication__select" ref={trigger} aria-labelledby={id + '-label ' + id + '-value'}
+            data-placeholder={placeholder || undefined}
             aria-expanded={open} aria-controls={open ? id + '-choices' : undefined} onClick={() => setOpen(!open)}>
             <span id={id + '-value'}>{display}</span>
         </button>
@@ -100,7 +102,8 @@ export function PublicationOptions({ field, catalog, selected, onChange, caption
     const attributes = single?.option.attributeOptions;
     const footnotes = [...new Set(entries.flatMap(({ option }) => option.footnoteId ?? []))];
     return <div className="publication__option-field">
-        <PublicationPicker label={label} display={single ? caption(single.option.label) : copy.choose}
+        <PublicationPicker label={label} display={single ? caption(single.option.label) : entries.length ? copy.choose : copy.fieldPlaceholders[field.key] ?? copy.choose}
+            placeholder={!single}
             options={field.options} caption={caption} choose={copy.use} onSelect={pick} />
         {notice && <p className="publication__error-text" role="alert">{notice}</p>}
         {field.multiple && entries.length > 0 && <div className="publication__chips">

@@ -29,7 +29,7 @@ const ArtsPage = () => {
     return <main className="page gallery-page"><Navigation /><div className="gallery-page__container">
         <div className="gallery-page__header">
             <h1>{language === 'ru' ? 'Галерея' : language === 'zh' ? '画廊' : 'Gallery'}</h1>
-            {(user?.role === 'author' || user?.role === 'admin') && <Link className="gallery-page__create" to="/arts/my/create">{language === 'ru' ? 'Добавить работу' : language === 'zh' ? '添加作品' : 'Add artwork'}</Link>}
+            {(user?.role === 'author' || user?.role === 'admin') && <Link className="gallery-page__create" to="/arts/new">{language === 'ru' ? 'Добавить работу' : language === 'zh' ? '添加作品' : 'Add artwork'}</Link>}
         </div>
         <form className="gallery-page__search" onSubmit={(event) => { event.preventDefault(); setSearch(query.trim()); setPage(1); }}><input aria-label={language === 'ru' ? 'Поиск работ' : language === 'zh' ? '搜索作品' : 'Search artworks'} placeholder={language === 'ru' ? 'Название работы' : language === 'zh' ? '作品名称' : 'Artwork title'} type="search" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="submit">{language === 'ru' ? 'Найти' : language === 'zh' ? '搜索' : 'Search'}</button></form>
         {loading ? <p>…</p> : error ? <p role="alert">{language === 'ru' ? 'Не удалось загрузить работы' : language === 'zh' ? '无法加载作品' : 'Failed to load artworks'}</p> : <ArtsList data={data ?? { arts: [] }} />}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ART_CURRENCIES, createArt, getPublicationCatalog, type CurrencyType } from '../../../../api/arts/main.api';
 import type { CatalogLabel, Dimension, PublicationCatalog, PublicationDetails, PublicationSelection } from '../../../../api/arts/publication.types';
@@ -19,6 +19,7 @@ import './CreateArtForm.scss';
 const imageTypes = ['image/png', 'image/jpeg', 'image/webp'];
 const imageLimit = 10 * 1024 * 1024;
 const currencyByLanguage = { ru: 'RUB', en: 'USD', zh: 'CNY' } as const;
+const currencySymbol = { RUB: '₽', USD: '$', CNY: '¥' } as const;
 
 const CreateArtForm = () => {
     const { user } = useAuth();
@@ -37,6 +38,9 @@ const CreateArtForm = () => {
     const [countryId, setCountryId] = useState<number>();
     const [cityId, setCityId] = useState<number>();
     const [currency, setCurrency] = useState<CurrencyType>(currencyByLanguage[language]);
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [authorId, setAuthorId] = useState('');
     const [image, setImage] = useState<File>();
     const [imageURL, setImageURL] = useState('');
     const [imageError, setImageError] = useState<'photoRequired' | 'photoError'>();
@@ -88,6 +92,8 @@ const CreateArtForm = () => {
             ? caption(type.label) + ' / ' + caption(category.label)
             : caption(type.label)
         : t.chooseKind;
+    const canPublish = Boolean(type && title.trim() && description.trim() && image && !imageError
+        && (user?.role !== 'admin' || authorId));
 
     function chooseImage(file?: File) {
         if (!file) return;
@@ -175,16 +181,19 @@ const CreateArtForm = () => {
                 </details>
             </section>
             <div className="publication__information">
-                <section className="publication__panel">
+                <section className="publication__panel publication__basics">
                     <h2>{t.information}</h2>
-                    {user?.role === 'admin' && <label>{t.author}<select name="author" className="publication__select" defaultValue="" required>
+                    {user?.role === 'admin' && <label>{t.author}<select name="author" className="publication__select" value={authorId}
+                        onChange={(event) => setAuthorId(event.target.value)} required>
                         <option value="">{t.choose}</option>
                         {authors.map((author) => <option key={author.id} value={author.id}>{author.surname} {author.name}</option>)}
                     </select></label>}
-                    <label>{t.name}<input name="title" placeholder={t.namePlaceholder} required maxLength={255} /></label>
-                    <label>{t.description}<textarea name="description" placeholder={t.descriptionPlaceholder} required /></label>
+                    <label>{t.name}<input name="title" placeholder={t.namePlaceholder} required maxLength={255}
+                        value={title} onChange={(event) => setTitle(event.target.value)} /></label>
+                    <label>{t.description}<textarea name="description" placeholder={t.descriptionPlaceholder} required
+                        value={description} onChange={(event) => setDescription(event.target.value)} /></label>
                 </section>
-                <section className="publication__panel">
+                <section className="publication__panel publication__location">
                     <h2>{t.location}</h2>
                     <LocationSelect countryValue={countryId} onCountryChange={(_, __, ___, id) => setCountryId(id)}
                         onCountryClear={() => setCountryId(undefined)} onCityChange={(id) => setCityId(id ?? undefined)} />
@@ -192,12 +201,12 @@ const CreateArtForm = () => {
                 </section>
             </div>
         </div>
-        <section className="publication__panel">
+        <section className="publication__panel publication__settings">
             <h2>{t.parameters}</h2>
             {catalogError ? <p role="alert">{t.loadError} <button type="button" className="publication__link" onClick={() => {
                 setCatalogError(false); setAttempt((value) => value + 1);
             }}>{t.retry}</button></p> : !catalog ? <p role="status">{t.loading}</p> : <div className="publication__parameters">
-                <PublicationPicker label={t.kind} display={kindLabel} caption={caption} choose={t.use}
+                <PublicationPicker label={t.kind} display={kindLabel} caption={caption} choose={t.use} placeholder={!type}
                     options={catalog.artTypes.map((branch) => ({ ...branch, children: branch.categories }))}
                     onSelect={(option) => {
                         if (kind !== option.id) { setKind(option.id); setFields({}); }
@@ -219,27 +228,33 @@ const CreateArtForm = () => {
                     <fieldset key={kind} className="publication__dimensions">
                         <legend>{t.size}</legend>
                         <div>
-                            {type.dimensions.map((key) => <label key={key} className="publication__measure">
-                                <span className="publication__sr-only">{t[key]} ({key === 'weight' ? t.kg : t.cm})</span>
-                                <input name={key} type="number" step="any" min={0.01} max={1_000_000} placeholder={t[key]} />
-                            </label>)}
+                            {type.dimensions.map((key, index) => <Fragment key={key}>
+                                {index > 0 && <span className="publication__times" aria-hidden="true">×</span>}
+                                <label className="publication__measure">
+                                    <span className="publication__sr-only">{t[key]} ({key === 'weight' ? t.kg : t.cm})</span>
+                                    <input name={key} type="number" step="any" min={0.01} max={1_000_000} placeholder={t[key]} />
+                                </label>
+                            </Fragment>)}
                         </div>
-                        <p className="publication__hint">{type.dimensions.includes('weight') ? t.cm + ' / ' + t.kg : t.cm}</p>
+                        <p className="publication__hint">{type.dimensions.includes('weight') ? t.sculptureSizeHint : t.sizeHint}</p>
                     </fieldset>
                     <div className="publication__price">
-                        <label>{t.cost}<input name="cost" type="number" min={0} step="0.01" placeholder={t.costPlaceholder} /></label>
-                        <label><span className="publication__sr-only">{t.currency}</span>
-                            <select className="publication__select" value={currency} onChange={(event) => setCurrency(event.target.value as CurrencyType)}>
-                                {ART_CURRENCIES.map((code) => <option key={code} value={code}>{artFormTranslations[language].currencies[code]}</option>)}
+                        <label htmlFor="publication-cost">{t.cost}</label>
+                        <div className="publication__price-control">
+                            <input id="publication-cost" name="cost" type="number" min={0} step="0.01" placeholder={t.costPlaceholder} />
+                            <select aria-label={t.currency} value={currency} onChange={(event) => setCurrency(event.target.value as CurrencyType)}>
+                                {ART_CURRENCIES.map((code) => <option key={code} value={code} aria-label={artFormTranslations[language].currencies[code]}>
+                                    {currencySymbol[code]}
+                                </option>)}
                             </select>
-                        </label>
+                        </div>
                     </div>
                     <label>{t.year}<input name="year" type="number" min={1} max={9999} step={1} placeholder={t.yearPlaceholder} /></label>
                 </>}
             </div>}
         </section>
         <div className="publication__bottom">
-            <section className="publication__panel">
+            <section className="publication__panel publication__keywords">
                 <h2>{t.tags}</h2>
                 <p className="publication__hint">{t.tagsHint}</p>
                 <div className="publication__tags">
@@ -255,7 +270,7 @@ const CreateArtForm = () => {
             <div className="publication__actions">
                 <label className="publication__check"><input name="adult" type="checkbox" />{t.adult}</label>
                 <label className="publication__check"><input name="rental" type="checkbox" />{t.rental}</label>
-                <button className="publication__submit" type="submit" disabled={!catalog || busy}>{busy ? t.publishing : t.publish}</button>
+                <button className="publication__submit" type="submit" disabled={!canPublish || busy}>{busy ? t.publishing : t.publish}</button>
             </div>
         </div>
     </form>;
