@@ -1,8 +1,9 @@
-import { type WhereOptions } from 'sequelize';
+import { col, fn, where, type WhereOptions } from 'sequelize';
+import { isEmail } from 'class-validator';
 
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { User } from './users.model';
+import { User, type UserCreationAttrs } from './users.model';
 import { CreateUserDto } from './dto/create-user.dto';
 import { WINSTON_MODULE_PROVIDER, WinstonLogger } from 'nest-winston';
 import { Inject } from '@nestjs/common';
@@ -29,6 +30,7 @@ export class UsersService {
 
   async onModuleInit() {
     await this.createAdminIfNotExists();
+    await this.createSecondAdminIfConfigured();
   }
 
   async createUser(dto: CreateUserDto) {
@@ -283,9 +285,9 @@ export class UsersService {
         where: { email: adminEmail },
       });
       if (!exists) {
-        const admin = await this.userRepository.create({
+        await this.saveNewAdmin({
           email: adminEmail,
-          password: await this.passwordService.hashPassword(adminPassword),
+          password: adminPassword,
           name: process.env.ADMIN_NAME || 'Администратор',
           surname: process.env.ADMIN_SURNAME || 'Системный',
           second_name: process.env.ADMIN_SECOND_NAME || 'Системович',
@@ -293,7 +295,6 @@ export class UsersService {
           gender: 'M',
           date_birthday: new Date('1990-01-01'),
         });
-        this.logger.log('info', `✅ Администратор создан: ${admin.email}`);
       }
     } catch (error: unknown) {
       this.logger.log(
@@ -301,5 +302,61 @@ export class UsersService {
         `❌ createAdminIfNotExists: ${error instanceof Error ? error.message : typeof error === 'string' ? error : 'Unknown error'}`,
       );
     }
+  }
+
+  private async createSecondAdminIfConfigured() {
+    const email = process.env.ADMIN_2_EMAIL?.trim().toLowerCase();
+    const password = process.env.ADMIN_2_PASSWORD;
+    if (!email && !password) return;
+    if (
+      !email ||
+      !isEmail(email) ||
+      !password ||
+      password.length < 16 ||
+      Buffer.byteLength(password) > 72
+    ) {
+      this.logger.log('warn', 'Проверьте ADMIN_2_EMAIL и ADMIN_2_PASSWORD');
+      return;
+    }
+
+    const primaryEmail = (process.env.ADMIN_EMAIL || 'admin@mail.ru')
+      .trim()
+      .toLowerCase();
+    if (email === primaryEmail) {
+      this.logger.log('warn', 'Для второго администратора нужен отдельный email');
+      return;
+    }
+
+    const existing = await this.userRepository.findOne({
+      where: where(fn('lower', col('email')), email),
+    });
+    if (existing) {
+      if (existing.role !== 'admin' || existing.is_deleted) {
+        this.logger.log('warn', 'ADMIN_2_EMAIL уже занят существующим пользователем');
+      }
+      return;
+    }
+
+    await this.saveNewAdmin({
+      email,
+      password,
+      name: process.env.ADMIN_2_NAME?.trim() || 'Администратор',
+      surname: process.env.ADMIN_2_SURNAME?.trim() || 'Системный',
+      second_name: '',
+      role: 'admin',
+      gender: 'M',
+      date_birthday: new Date('1990-01-01'),
+    });
+  }
+
+  private async saveNewAdmin(details: UserCreationAttrs) {
+    const [, created] = await this.userRepository.findOrCreate({
+      where: { email: details.email },
+      defaults: {
+        ...details,
+        password: await this.passwordService.hashPassword(details.password),
+      },
+    });
+    if (created) this.logger.log('info', `✅ Администратор создан: ${details.email}`);
   }
 }
