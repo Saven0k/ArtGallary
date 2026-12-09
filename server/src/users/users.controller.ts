@@ -110,6 +110,14 @@ export class UsersController {
     return this.userService.restoreUser(id);
   }
 
+  @Delete(':id/permanent')
+  @Roles(Role.Admin)
+  async permanentlyDeleteUser(@Param('id', ParseIntPipe) id: number) {
+    if (!(await this.userService.permanentDeleteUser(id)))
+      throw new NotFoundException('Пользователь не найден');
+    return { success: true };
+  }
+
   @Patch(':id')
   @Roles(Role.Admin, Role.Moderator, Role.User)
   @ApiOperation({ summary: 'Обновление данных пользователя' })

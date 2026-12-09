@@ -237,6 +237,14 @@ export const restoreUser = async (id: number): Promise<User | null> => {
     }
 };
 
+export const permanentlyDeleteUser = async (id: number): Promise<void> => {
+    const res = await apiFetch(`${BASE_URL}/${id}/permanent`, {
+        method: "DELETE",
+        credentials: "include",
+    });
+    if (!res.ok) throw new Error();
+};
+
 
 
 export const toggleFollow = async (authorId: number): Promise<FollowResponse | null> => {

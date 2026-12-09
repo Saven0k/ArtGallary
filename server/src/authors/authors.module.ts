@@ -18,6 +18,7 @@ import { NotificationModule } from 'src/notifications/notifications.module';
 import { AuthorView } from './author-view.model';
 import { RefreshToken } from '../auth/models/refresh-token.model';
 import { AccountDeletionCode } from '../auth/models/account-deletion-code.model';
+import { PasswordResetCode } from '../auth/models/password-reset-code.model';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { AccountDeletionCode } from '../auth/models/account-deletion-code.model'
       AuthorFollow,
       RefreshToken,
       AccountDeletionCode,
+      PasswordResetCode,
     ]),
     FilesModule,
     PasswordModule,

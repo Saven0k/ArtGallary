@@ -102,6 +102,8 @@ export interface UsersTranslations {
         confirm: string;
     };
 
+    permanentDeleteModal: { title: string; text: string; confirm: string };
+
     restoreModal: {
         title: string;
         text: string;
@@ -210,6 +212,7 @@ export const usersTranslations: Record<Language, UsersTranslations> = {
             text: 'Аккаунт будет скрыт. Восстановление возможно в течение 5 лет.',
             confirm: 'Удалить',
         },
+        permanentDeleteModal: { title: 'Удалить пользователя навсегда?', text: 'Профиль, работы и связанные данные аккаунта будут удалены без возможности восстановления.', confirm: 'Удалить навсегда' },
         restoreModal: {
             title: 'Восстановить пользователя?',
             text: 'Аккаунт снова станет доступен.',
@@ -314,6 +317,7 @@ export const usersTranslations: Record<Language, UsersTranslations> = {
             text: 'The account will be hidden. Restore is possible within 5 years.',
             confirm: 'Delete',
         },
+        permanentDeleteModal: { title: 'Permanently delete this user?', text: 'The profile, artworks and associated account data will be permanently deleted.', confirm: 'Delete permanently' },
         restoreModal: {
             title: 'Restore user?',
             text: 'The account will become available again.',
@@ -418,6 +422,7 @@ export const usersTranslations: Record<Language, UsersTranslations> = {
             text: '账户将被隐藏。5 年内可以恢复。',
             confirm: '删除',
         },
+        permanentDeleteModal: { title: '永久删除此用户？', text: '个人资料、作品和关联的账户数据将被永久删除。', confirm: '永久删除' },
         restoreModal: {
             title: '恢复用户？',
             text: '账户将再次对用户开放。',

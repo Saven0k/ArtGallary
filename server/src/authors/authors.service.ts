@@ -34,6 +34,8 @@ import { UpdateAuthorDto } from './dto/update-author.dto';
 import { ModerateAuthorDto } from './dto/moderate-author.dto';
 import { moderationRevision } from '../shared/helpers/moderation-revision';
 import { RefreshToken } from '../auth/models/refresh-token.model';
+import { PasswordResetCode } from '../auth/models/password-reset-code.model';
+import { canRestoreAccount } from '../users/account-deletion';
 
 export type Gender = 'M' | 'F';
 
@@ -155,6 +157,8 @@ export class AuthorsService {
   constructor(
     @InjectModel(User) private userRepository: typeof User,
     @InjectModel(RefreshToken) private tokenRepository: typeof RefreshToken,
+    @InjectModel(PasswordResetCode)
+    private resetCodeRepository: typeof PasswordResetCode,
     @InjectModel(AuthorProfile)
     private authorProfileModel: typeof AuthorProfile,
     @InjectModel(AuthorView) private authorViewModel: typeof AuthorView,
@@ -295,8 +299,14 @@ export class AuthorsService {
   async deleteAuthor(id: number): Promise<DeleteAuthorResponse> {
     const transaction = await this.sequelize.transaction();
     try {
-      const user = await this.getUser(id, transaction);
+      const user = await this.userRepository.findOne({
+        where: { id, role: 'author', is_deleted: false },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!user) throw new NotFoundException('Автор не найден');
       const author = await this.getAuthorProfile(user.id, transaction);
+      if (!author) throw new NotFoundException('Профиль автора не найден');
 
       if (author.is_deleted) throw new HttpException('Автор уже удален', 400);
 
@@ -310,6 +320,7 @@ export class AuthorsService {
         where: { userId: id },
         transaction,
       });
+      await this.resetCodeRepository.destroy({ where: { user_id: id }, transaction });
 
       await transaction.commit();
 
@@ -320,7 +331,7 @@ export class AuthorsService {
 
       return {
         success: true,
-        message: 'Автор скрыт. Восстановление возможно в течение года.',
+        message: 'Автор скрыт. Восстановление возможно в течение пяти лет.',
       };
     } catch (e) {
       await transaction.rollback();
@@ -331,22 +342,20 @@ export class AuthorsService {
   async restoreAuthor(id: number): Promise<RestoreAuthorResponse> {
     const transaction = await this.sequelize.transaction();
     try {
-      const user = await this.getUser(id, transaction, true);
+      const user = await this.userRepository.findOne({
+        where: { id, role: 'author' },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!user) throw new NotFoundException('Автор не найден');
       const author = await this.getAuthorProfile(user.id, transaction);
+      if (!author) throw new NotFoundException('Профиль автора не найден');
 
       if (!author.is_deleted)
         throw new HttpException('Автор не был удален', 400);
 
-      if (author.deleted_at) {
-        const oneYearAgo = new Date();
-        oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-        if (author.deleted_at < oneYearAgo) {
-          throw new HttpException(
-            'Срок восстановления истек (более года)',
-            410,
-          );
-        }
-      }
+      if (!canRestoreAccount(author.deleted_at))
+        throw new HttpException('Срок восстановления аккаунта истёк', 410);
 
       await author.update(
         { is_deleted: false, deleted_at: null },

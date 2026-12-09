@@ -1,4 +1,4 @@
-import { col, fn, where, type WhereOptions } from 'sequelize';
+import { col, fn, where, type Transaction, type WhereOptions } from 'sequelize';
 import { isEmail } from 'class-validator';
 
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
@@ -15,6 +15,10 @@ import { UpdateuserDto } from './dto/update-user.dto';
 import { Profession } from 'src/professions/profession.model';
 import { AuthorProfile } from 'src/authors/author.model';
 import { RefreshToken } from '../auth/models/refresh-token.model';
+import { PasswordResetCode } from '../auth/models/password-reset-code.model';
+import { Art } from '../arts/arts.model';
+import { FilesService } from '../files/files.service';
+import { canRestoreAccount, deleteAccountData } from './account-deletion';
 
 @Injectable()
 export class UsersService {
@@ -26,6 +30,9 @@ export class UsersService {
     @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: WinstonLogger,
     private passwordService: PasswordService,
     private locationService: LocationService,
+    private filesService: FilesService,
+    @InjectModel(PasswordResetCode)
+    private resetCodeRepository: typeof PasswordResetCode,
   ) {}
 
   async onModuleInit() {
@@ -196,53 +203,79 @@ export class UsersService {
   }
 
   async deleteUserById(id: number): Promise<boolean> {
-    const user = await this.userRepository.findByPk(id);
-    if (!user) return false;
-    if (user.is_deleted)
-      throw new HttpException('Пользователь уже удален', 400);
+    return this.userRepository.sequelize.transaction(async (transaction) => {
+      const user = await this.userRepository.findByPk(id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!user) return false;
+      if (user.is_deleted)
+        throw new HttpException('Пользователь уже удалён', 400);
 
-    const authorProfile = await this.authorProfileModel.findOne({
-      where: { user_id: id },
+      const deletion = { is_deleted: true, deleted_at: new Date() };
+      await user.update(deletion, { transaction });
+      await this.tokenRepository.destroy({ where: { userId: id }, transaction });
+      await this.resetCodeRepository.destroy({ where: { user_id: id }, transaction });
+      await this.authorProfileModel.update(deletion, {
+        where: { user_id: id },
+        transaction,
+      });
+      return true;
     });
-    await user.update({ is_deleted: true, deleted_at: new Date() });
-    await this.tokenRepository.destroy({ where: { userId: id } });
-    if (authorProfile)
-      await authorProfile.update({ is_deleted: true, deleted_at: new Date() });
-    return true;
   }
 
   async restoreUser(id: number): Promise<User | null> {
-    const user = await this.userRepository.findByPk(id);
-    if (!user) throw new HttpException('Пользователь не найден', 404);
-    if (!user.is_deleted)
-      throw new HttpException('Пользователь не был удален', 400);
-
-    if (user.deleted_at) {
-      const oneYearAgo = new Date();
-      oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-      if (user.deleted_at < oneYearAgo) {
-        await this.permanentDeleteUser(id);
-        throw new HttpException('Срок восстановления истек (более года)', 410);
-      }
-    }
-
-    await user.update({ is_deleted: false, deleted_at: null });
-    const authorProfile = await this.authorProfileModel.findOne({
-      where: { user_id: id },
+    await this.userRepository.sequelize.transaction(async (transaction) => {
+      const user = await this.userRepository.findByPk(id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!user) throw new HttpException('Пользователь не найден', 404);
+      if (!user.is_deleted)
+        throw new HttpException('Пользователь не был удалён', 400);
+      await this.restoreAccount(user, transaction);
     });
-    if (authorProfile)
-      await authorProfile.update({ is_deleted: false, deleted_at: null });
     return this.getUserById(id);
   }
 
+  async restoreAccount(user: User, transaction: Transaction) {
+    if (!canRestoreAccount(user.deleted_at))
+      throw new HttpException('Срок восстановления аккаунта истёк', 410);
+    await user.update({ is_deleted: false, deleted_at: null }, { transaction });
+    await this.authorProfileModel.update(
+      { is_deleted: false, deleted_at: null },
+      { where: { user_id: user.id }, transaction },
+    );
+  }
+
   async permanentDeleteUser(id: number): Promise<boolean> {
-    const user = await this.userRepository.findByPk(id);
-    if (!user) return false;
-    const authorProfile = await this.authorProfileModel.findOne({
-      where: { user_id: id },
+    const sequelize = this.userRepository.sequelize;
+    const files = await sequelize.transaction(async (transaction) => {
+      const user = await this.userRepository.findByPk(id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!user) return null;
+      if (!user.is_deleted)
+        throw new HttpException('Сначала удалите активный аккаунт', 409);
+
+      const author = await this.authorProfileModel.findByPk(id, { transaction });
+      const works = await Art.findAll({
+        attributes: ['image_path'],
+        where: { author_id: id },
+        transaction,
+      });
+      await deleteAccountData(sequelize, id, transaction);
+      await user.destroy({ transaction });
+      return new Set([author?.avatar_path, ...works.map((work) => work.image_path)]);
     });
-    if (authorProfile) await authorProfile.destroy({ force: true });
-    await user.destroy({ force: true });
+    if (!files) return false;
+    for (const file of files) {
+      if (!file?.match(/\/static\/[a-f0-9-]{36}\.[a-z0-9]+$/i)) continue;
+      await this.filesService.removeFile(file).catch(() => {
+        this.logger.log('warn', `Не удалось удалить локальный файл пользователя ${id}`);
+      });
+    }
     return true;
   }
 

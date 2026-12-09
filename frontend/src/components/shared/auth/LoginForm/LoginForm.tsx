@@ -134,9 +134,9 @@ const LoginForm = ({ onClose }: LoginFormProps) => {
 
         try {
             const { resetToken } = await verifyResetCode({ email: resetData.email.trim(), code: resetData.code });
-            await resetPassword({ resetToken, newPassword: resetData.newPassword });
+            const result = await resetPassword({ resetToken, newPassword: resetData.newPassword });
 
-            setSuccess(t.reset.passwordChanged);
+            setSuccess(result.restored ? t.reset.accountRestored : t.reset.passwordChanged);
 
 
             setTimeout(() => {

@@ -9,6 +9,7 @@ import {
     User as UserIcon,
 } from 'lucide-react';
 import { useLanguage } from '../../../../../hooks/useLanguage';
+import { useAuth } from '../../../../../hooks/useAuth';
 import { adminTranslations } from '../../../../../pages/admin/lang';
 import {
     getAllUsers,
@@ -17,6 +18,7 @@ import {
     updateUser,
     deleteUser,
     restoreUser,
+    permanentlyDeleteUser,
     type User,
     type CreateUserData,
     type UpdateUserData,
@@ -34,6 +36,8 @@ type Tab = 'all' | 'deleted';
 
 const UsersSection = () => {
     const { language } = useLanguage();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const t = usersTranslations[language];
     const common = adminTranslations[language].common;
 
@@ -129,11 +133,14 @@ const UsersSection = () => {
     };
 
     const handleDelete = async () => {
-        if (!deleteTarget) return;
+        if (!deleteTarget || busy) return;
         setBusy(true);
         try {
-            const res = await deleteUser(deleteTarget.id);
-            if (!res) throw new Error();
+            if (deleteTarget.is_deleted) {
+                await permanentlyDeleteUser(deleteTarget.id);
+            } else if (!(await deleteUser(deleteTarget.id))) {
+                throw new Error();
+            }
             setDeleteTarget(null);
             await load();
         } catch (e) {
@@ -278,11 +285,22 @@ const UsersSection = () => {
                                 <RotateCcw size={16} />
                             </button>
                         )}
+                        {tab === 'deleted' && isAdmin && u.is_deleted && (
+                            <button
+                                type="button"
+                                className="users-section__action users-section__action--delete"
+                                title={t.permanentDeleteModal.confirm}
+                                aria-label={t.permanentDeleteModal.confirm}
+                                onClick={() => setDeleteTarget(u)}
+                            >
+                                <Trash2 size={16} />
+                            </button>
+                        )}
                     </div>
                 ),
             },
         ],
-        [t, language],
+        [t, tab, isAdmin],
     );
 
     const tabs: { value: Tab; label: string }[] = [
@@ -401,11 +419,14 @@ const UsersSection = () => {
 
             {deleteTarget && (
                 <ConfirmModal
-                    title={t.deleteModal.title}
-                    text={t.deleteModal.text}
-                    confirmLabel={t.deleteModal.confirm}
+                    title={deleteTarget.is_deleted ? t.permanentDeleteModal.title : t.deleteModal.title}
+                    text={deleteTarget.is_deleted
+                        ? `${deleteTarget.email}. ${t.permanentDeleteModal.text}`
+                        : t.deleteModal.text}
+                    confirmLabel={deleteTarget.is_deleted ? t.permanentDeleteModal.confirm : t.deleteModal.confirm}
                     cancelLabel={common.cancel}
                     danger
+                    busy={busy}
                     onConfirm={handleDelete}
                     onClose={() => setDeleteTarget(null)}
                 />

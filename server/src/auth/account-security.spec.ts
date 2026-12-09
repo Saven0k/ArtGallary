@@ -90,6 +90,8 @@ function fixture() {
     email: 'owner@example.test',
     password: 'old-hash',
     is_deleted: false,
+    role: 'user',
+    deleted_at: null as Date | null,
     update: jest.fn((data: { password: string }) => {
       user.password = data.password;
       return Promise.resolve();
@@ -160,6 +162,11 @@ function fixture() {
     ),
     hashPassword: jest.fn((value: string) => Promise.resolve(`hash:${value}`)),
   };
+  const restoreAccount = jest.fn(() => {
+    user.is_deleted = false;
+    user.deleted_at = null;
+    return Promise.resolve();
+  });
   const service: AuthService = Object.assign(
     Object.create(AuthService.prototype) as AuthService,
     {
@@ -174,6 +181,7 @@ function fixture() {
       emailChangeRepo: email,
       deleteCodeRepo: deletion,
       mailService: mail,
+      usersService: { restoreAccount },
       logger: { log: jest.fn(), error: jest.fn() },
     },
   );
@@ -188,8 +196,32 @@ function fixture() {
     passwords,
     sessions,
     transaction,
+    restoreAccount,
   };
 }
+
+it('restores a deleted account only after email verification and a password change', async () => {
+  const f = fixture();
+  f.user.is_deleted = true;
+  f.user.deleted_at = new Date();
+  await f.service.requestResetCode({ email: f.user.email });
+  const [, code] = f.mail.sendPasswordResetCode.mock.calls[0];
+  const { resetToken } = await f.service.verifyResetCode({ email: f.user.email, code });
+  expect(f.user.is_deleted).toBe(true);
+  const result = await f.service.resetPassword({ resetToken, newPassword: 'NewPassword1' });
+  expect(result.restored).toBe(true);
+  expect(f.restoreAccount).toHaveBeenCalledWith(f.user, f.transaction);
+  expect(f.user.password).toBe('hash:NewPassword1');
+});
+
+it.each(['admin', 'moderator', 'expired'])('does not send a public recovery code for %s accounts', async (kind) => {
+  const f = fixture();
+  f.user.is_deleted = true;
+  f.user.deleted_at = kind === 'expired' ? new Date('2000-01-01') : new Date();
+  if (kind !== 'expired') f.user.role = kind;
+  await f.service.requestResetCode({ email: f.user.email });
+  expect(f.mail.sendPasswordResetCode).not.toHaveBeenCalled();
+});
 
 it('rejects the old current-password contract and nonnumeric confirmation codes', async () => {
   const pipe = new ValidationPipe();

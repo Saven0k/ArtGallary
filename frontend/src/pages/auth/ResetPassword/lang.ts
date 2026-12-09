@@ -2,7 +2,7 @@ export type Language = 'ru' | 'en' | 'zh';
 
 export const resetPasswordTranslations = {
     ru: {
-        title: 'Восстановление пароля',
+        title: 'Восстановление доступа',
         subtitle: 'Введите email, мы отправим на него код',
         email: 'Email',
         emailPlaceholder: 'Введите email',
@@ -27,7 +27,7 @@ export const resetPasswordTranslations = {
         },
     },
     en: {
-        title: 'Password reset',
+        title: 'Recover access',
         subtitle: 'Enter your email, we will send you a code',
         email: 'Email',
         emailPlaceholder: 'Enter your email',
@@ -52,7 +52,7 @@ export const resetPasswordTranslations = {
         },
     },
     zh: {
-        title: '重置密码',
+        title: '恢复账户访问',
         subtitle: '请输入邮箱，我们将向您发送验证码',
         email: '电子邮箱',
         emailPlaceholder: '请输入邮箱',

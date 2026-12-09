@@ -41,6 +41,8 @@ import {
 } from './dto/email-change.dto';
 import { ConfirmDeleteAccountDto } from './dto/delete-account.dto';
 import { AccountDeletionCode } from './models/account-deletion-code.model';
+import { UsersService } from '../users/users.service';
+import { canRestoreAccount } from '../users/account-deletion';
 
 // Secure-cookie ставится только если сайт отдаётся по HTTPS.
 // COOKIE_SECURE=false нужен, когда production работает по голому http://<ip> (без TLS):
@@ -84,7 +86,12 @@ export class AuthService {
     private emailChangeRepo: typeof EmailChangeCode,
     @InjectModel(AccountDeletionCode)
     private deleteCodeRepo: typeof AccountDeletionCode,
+    private usersService: UsersService,
   ) {}
+
+  private canRecoverAccount(user: User) {
+    return (user.role === 'user' || user.role === 'author') && canRestoreAccount(user.deleted_at);
+  }
 
   async register(dto: RegisterDto, res: Response) {
     this.logger.log(
@@ -297,7 +304,7 @@ export class AuthService {
     const user = await this.userRepository.findOne({
       where: { email: dto.email },
     });
-    if (user) {
+    if (user && (!user.is_deleted || this.canRecoverAccount(user))) {
       const previous = await this.resetCodeRepo.findOne({
         where: { user_id: user.id },
         order: [['id', 'DESC']],
@@ -330,7 +337,8 @@ export class AuthService {
     const user = await this.userRepository.findOne({
       where: { email: dto.email },
     });
-    if (!user) throw new UnauthorizedException('Неверный код или email');
+    if (!user || (user.is_deleted && !this.canRecoverAccount(user)))
+      throw new UnauthorizedException('Неверный код или email');
 
     const record = await this.resetCodeRepo.findOne({
       where: { user_id: user.id },
@@ -498,7 +506,7 @@ export class AuthService {
   async resetPassword(
     dto: ResetPasswordDto,
     expectedUserId?: number,
-  ): Promise<{ message: string }> {
+  ): Promise<{ message: string; restored?: boolean }> {
     let payload: { sub: number; jti: number; purpose: string };
     try {
       payload = await this.jwtService.verifyAsync<{
@@ -529,15 +537,19 @@ export class AuthService {
       throw new UnauthorizedException(
         'Код истёк или уже использован, запросите новый',
       );
-    const user = await this.userRepository.findByPk(payload.sub);
-    if (!user || user.is_deleted)
-      throw new UnauthorizedException('Пользователь не найден');
-    if (
-      await this.passwordService.comparePassword(dto.newPassword, user.password)
-    )
-      throw new ConflictException('Новый пароль совпадает с текущим');
     const password = await this.passwordService.hashPassword(dto.newPassword);
+    let restored = false;
     await this.userRepository.sequelize.transaction(async (transaction) => {
+      const user = await this.userRepository.findByPk(payload.sub, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!user || (user.is_deleted &&
+          (expectedUserId !== undefined || !this.canRecoverAccount(user))))
+        throw new UnauthorizedException('Пользователь не найден');
+      if (await this.passwordService.comparePassword(dto.newPassword, user.password))
+        throw new ConflictException('Новый пароль совпадает с текущим');
+
       const consumed = await this.resetCodeRepo.destroy({
         where: {
           id: record.id,
@@ -552,6 +564,10 @@ export class AuthService {
           'Подтверждение уже использовано, запросите новый код',
         );
       await user.update({ password }, { transaction });
+      if (user.is_deleted) {
+        await this.usersService.restoreAccount(user, transaction);
+        restored = true;
+      }
       await this.tokenRepository.destroy({
         where: { userId: user.id },
         transaction,
@@ -561,9 +577,10 @@ export class AuthService {
       'info',
       JSON.stringify({
         message: 'Пароль изменён с подтверждением почты',
-        userId: user.id,
+        userId: payload.sub,
       }),
     );
+    if (restored) return { message: 'Аккаунт восстановлен. Войдите с новым паролем.', restored };
     return { message: 'Пароль успешно изменён. Войдите заново.' };
   }
 

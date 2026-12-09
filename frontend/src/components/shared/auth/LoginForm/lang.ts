@@ -28,10 +28,10 @@ export const loginFormTranslations = {
                 passwordMismatch: "Пароли не совпадают"
             },
             reset: {
-                forgotPassword: "Забыли пароль?",
-                title: "Восстановление пароля",
+                forgotPassword: "Забыли пароль или удалили аккаунт?",
+                title: "Восстановление доступа",
                 subtitle: "Мы отправим код на вашу почту",
-                instruction: "Введите email, на который мы отправим код для восстановления пароля",
+                instruction: "Введите email, чтобы получить код для смены пароля или восстановления удалённого аккаунта.",
                 sendCode: "Отправить код",
                 editEmail: "Изменить email",
                 backToLogin: "Вернуться ко входу",
@@ -47,6 +47,7 @@ export const loginFormTranslations = {
                 confirmPassword: "Подтверждение пароля",
                 changePassword: "Изменить пароль",
                 passwordChanged: "✅ Пароль успешно изменен! Сейчас вы будете перенаправлены на вход",
+                accountRestored: "Аккаунт восстановлен. Войдите с новым паролем.",
                 invalidCode: "❌ Неверный код или код истек"
             }
         }
@@ -77,10 +78,10 @@ export const loginFormTranslations = {
                 passwordMismatch: "Passwords do not match"
             },
             reset: {
-                forgotPassword: "Forgot password?",
-                title: "Reset Password",
+                forgotPassword: "Forgot your password or deleted your account?",
+                title: "Recover access",
                 subtitle: "We'll send a code to your email",
-                instruction: "Enter your email and we'll send you a code to reset your password",
+                instruction: "Enter your email to receive a code to reset your password or restore a deleted account.",
                 sendCode: "Send Code",
                 editEmail: "Change email",
                 backToLogin: "Back to login",
@@ -96,6 +97,7 @@ export const loginFormTranslations = {
                 confirmPassword: "Confirm Password",
                 changePassword: "Change Password",
                 passwordChanged: "✅ Password changed successfully! You will be redirected to login",
+                accountRestored: "Your account has been restored. Sign in with your new password.",
                 invalidCode: "❌ Invalid code or code expired"
             }
         }
@@ -126,10 +128,10 @@ export const loginFormTranslations = {
                 passwordMismatch: "密码不匹配"
             },
             reset: {
-                forgotPassword: "忘记密码？",
-                title: "重置密码",
+                forgotPassword: "忘记密码或已删除账户？",
+                title: "恢复账户访问",
                 subtitle: "我们将向您的邮箱发送验证码",
-                instruction: "输入您的邮箱，我们将向您发送重置密码的验证码",
+                instruction: "输入邮箱以接收验证码，用于重置密码或恢复已删除的账户。",
                 sendCode: "发送验证码",
                 editEmail: "修改邮箱",
                 backToLogin: "返回登录",
@@ -145,6 +147,7 @@ export const loginFormTranslations = {
                 confirmPassword: "确认密码",
                 changePassword: "修改密码",
                 passwordChanged: "✅ 密码修改成功！即将跳转到登录页面",
+                accountRestored: "账户已恢复。请使用新密码登录。",
                 invalidCode: "❌ 验证码无效或已过期"
             }
         }

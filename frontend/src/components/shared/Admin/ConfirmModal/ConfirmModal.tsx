@@ -7,6 +7,7 @@ interface ConfirmModalProps {
     confirmLabel: string;
     cancelLabel: string;
     danger?: boolean;
+    busy?: boolean;
     onConfirm: () => void;
     onClose: () => void;
 }
@@ -17,10 +18,11 @@ const ConfirmModal = ({
     confirmLabel,
     cancelLabel,
     danger,
+    busy,
     onConfirm,
     onClose,
 }: ConfirmModalProps) => (
-    <div className="confirm-modal-overlay" onClick={onClose}>
+    <div className="confirm-modal-overlay" onClick={busy ? undefined : onClose}>
         <div
             className="confirm-modal"
             onClick={(e) => e.stopPropagation()}
@@ -35,6 +37,7 @@ const ConfirmModal = ({
                     type="button"
                     className="confirm-modal__btn confirm-modal__btn--secondary"
                     onClick={onClose}
+                    disabled={busy}
                 >
                     {cancelLabel}
                 </button>
@@ -46,6 +49,7 @@ const ConfirmModal = ({
                             : 'confirm-modal__btn--primary'
                     }`}
                     onClick={onConfirm}
+                    disabled={busy}
                 >
                     {confirmLabel}
                 </button>

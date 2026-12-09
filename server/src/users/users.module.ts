@@ -15,6 +15,7 @@ import { AuthorsModule } from 'src/authors/authors.module';
 import { AuthorFollow } from 'src/authors/author-follow.model';
 import { RefreshToken } from '../auth/models/refresh-token.model';
 import { AccountDeletionCode } from '../auth/models/account-deletion-code.model';
+import { PasswordResetCode } from '../auth/models/password-reset-code.model';
 
 @Module({
   controllers: [UsersController],
@@ -30,6 +31,7 @@ import { AccountDeletionCode } from '../auth/models/account-deletion-code.model'
       AuthorFollow,
       RefreshToken,
       AccountDeletionCode,
+      PasswordResetCode,
     ]),
     PasswordModule,
     FilesModule,

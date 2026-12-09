@@ -222,7 +222,7 @@ export interface ResetPasswordPayload {
 
 export const resetPassword = async (
     payload: ResetPasswordPayload,
-): Promise<{ message: string }> => {
+): Promise<{ message: string; restored?: boolean }> => {
     const res = await apiRequest(`${BASE_URL}/password-reset/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
