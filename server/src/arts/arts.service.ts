@@ -168,8 +168,7 @@ export class ArtsService {
     ) {
       throw new HttpException('Картина не найдена', HttpStatus.NOT_FOUND);
     }
-    const display = describePublication(art.publication_details, lang);
-    return display ? { ...art, publication_display: display } : art;
+    return art;
   }
 
   getAllArts(page = 1, limit = 12, lang: Lang = 'ru') {
@@ -671,10 +670,9 @@ export class ArtsService {
       ],
     });
 
-    return similar.map((item) => ({
-      ...this.formatArtWithLocation(item.toJSON<Art>(), lang),
-      publication_display: describePublication(item.publication_details, lang),
-    }));
+    return similar.map((item) =>
+      this.formatArtWithLocation(item.toJSON<Art>(), lang),
+    );
   }
 
   async incrementArtShares(
@@ -814,8 +812,10 @@ export class ArtsService {
 
   private formatArtWithLocation(art: Art, lang = 'ru') {
     const nameField = lang === 'en' ? 'name_en' : 'name_ru';
+    const display = describePublication(art.publication_details, lang);
     return {
       ...art,
+      ...(display && { publication_display: display }),
       moderate: this.parseModerate(art.moderate),
       country: art.country
         ? {

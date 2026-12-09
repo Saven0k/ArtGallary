@@ -27,10 +27,21 @@ const ArtCard = ({ art_id, art, compact = false }: ArtCardProps) => {
     const { showNotification } = useNotification();
     const isLiked = isArtLiked(art_id);
     const inCart = isInCart(art_id);
-    const dimensions = art.publication_details?.dimensions;
-    const size = [dimensions?.width, dimensions?.height, dimensions?.depth].filter((value) => value != null).join(' × ');
-    const material = art.publication_display?.fields.find(({ key }) => key === 'material')?.values.join(', ');
-    const specs = compact ? [material || art.specifications, size].filter(Boolean).join(' · ') : art.specifications;
+    const display = art.publication_display;
+    const fields = display?.fields ?? [];
+    const materials = fields
+        .filter(({ key }) => ['material', 'support', 'support_structure', 'support_base'].includes(key))
+        .flatMap(({ values }) => values);
+    const technique = fields.find(({ key }) => key === 'technique')?.values.join(', ');
+    const { width, height, depth, weight } = art.publication_details?.dimensions ?? {};
+    const size = [width, height, depth]
+        .filter((value): value is number => value != null)
+        .map((value) => value.toLocaleString(language)).join(' × ');
+    const specs = [
+        materials.join(', ') || technique || art.specifications?.trim() || display?.category || display?.type,
+        size && `${size} ${t.cm}`,
+        weight != null && `${weight.toLocaleString(language)} ${t.kg}`,
+    ].filter(Boolean).join(' · ');
     const [busy, setBusy] = useState(false);
     const [likesCount, setLikesCount] = useState(art.likes ?? 0);
     const previousLiked = useRef(isLiked);
@@ -76,7 +87,7 @@ const ArtCard = ({ art_id, art, compact = false }: ArtCardProps) => {
                     <span className="art-card__author">
                         {art.author?.user?.surname} {art.author?.user?.name}
                     </span>
-                    {(!compact || specs) && <span className="art-card__materials">{specs || t.noSpecs}</span>}
+                    {(!compact || specs) && <span className="art-card__materials" title={specs || undefined}>{specs || t.noSpecs}</span>}
                 </div>
 
                 <div className="art-card__actions">

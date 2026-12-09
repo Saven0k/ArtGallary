@@ -9,7 +9,9 @@ export const artCardTranslations = {
         like: 'Нравится',
         addToCart: 'Добавить в корзину',
         priceOnRequest: 'Цена по запросу',
-        noSpecs: 'Характеристики не указаны'
+        noSpecs: 'Характеристики не указаны',
+        cm: 'см',
+        kg: 'кг',
     },
     en: {
         likeError: 'Could not update favorites',
@@ -17,7 +19,9 @@ export const artCardTranslations = {
         like: 'Like',
         addToCart: 'Add to cart',
         priceOnRequest: 'Price on request',
-        noSpecs: 'No specifications provided'
+        noSpecs: 'No specifications provided',
+        cm: 'cm',
+        kg: 'kg',
     },
     zh: {
         likeError: '无法更新收藏',
@@ -25,7 +29,9 @@ export const artCardTranslations = {
         like: '喜欢',
         addToCart: '加入购物车',
         priceOnRequest: '价格请咨询',
-        noSpecs: '未提供规格'
+        noSpecs: '未提供规格',
+        cm: '厘米',
+        kg: '千克',
     }
 };
 
