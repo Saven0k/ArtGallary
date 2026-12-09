@@ -57,7 +57,9 @@ services:
       SMTP_FROM: "${SMTP_FROM:-Tilinin’s Gallery <tilininsgallery@gmail.com>}"
       SWAGGER_ENABLED: "false"
       TRANSLATION_ENABLED: "false"
-      TELEGRAM_BOT_ENABLED: "false"
+      TELEGRAM_BOT_ENABLED: ${TELEGRAM_BOT_ENABLED:-false}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_PROXY_URL: ${TELEGRAM_PROXY_URL:-}
     ports:
       - "3102:5000"
     volumes:
