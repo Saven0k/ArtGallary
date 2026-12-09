@@ -29,10 +29,12 @@ const ArtCard = ({ art_id, art, compact = false }: ArtCardProps) => {
     const inCart = isInCart(art_id);
     const display = art.publication_display;
     const fields = display?.fields ?? [];
-    const materials = fields
-        .filter(({ key }) => ['material', 'support', 'support_structure', 'support_base'].includes(key))
-        .flatMap(({ values }) => values);
-    const technique = fields.find(({ key }) => key === 'technique')?.values.join(', ');
+    const materials = ['support', 'support_structure', 'support_base', 'material'].flatMap((key) => {
+        const field = fields.find((item) => item.key === key);
+        return field?.summaryValues ?? field?.values ?? [];
+    });
+    const techniqueField = fields.find(({ key }) => key === 'technique');
+    const technique = (techniqueField?.summaryValues ?? techniqueField?.values)?.join(', ');
     const { width, height, depth, weight } = art.publication_details?.dimensions ?? {};
     const size = [width, height, depth]
         .filter((value): value is number => value != null)

@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import catalog from './publication-catalog.json';
+import { getPublicationGenre, publicationGenres, type GenreGroup } from './publication-genres';
 
 type Labels = Record<'ru' | 'en' | 'ch', string>;
 type Dimension = 'width' | 'height' | 'depth' | 'weight';
@@ -36,6 +37,7 @@ export interface PublicationCatalog {
   artTypes: ArtType[];
   childSelectors: Record<string, { label: Labels }>;
   footnotes: Record<string, { symbol: string; text: Labels }>;
+  genres: GenreGroup[];
 }
 interface Selection {
   optionId: string;
@@ -46,6 +48,7 @@ export interface PublicationDetails {
   version: number;
   artTypeId: string;
   categoryId?: string;
+  genreKey?: string;
   fields: Record<string, Selection[]>;
   dimensions: Partial<Record<Dimension, number>>;
   year?: number;
@@ -55,7 +58,8 @@ export interface PublicationDetails {
 export interface PublicationDisplay {
   type: string;
   category?: string;
-  fields: { key: string; label: string; values: string[] }[];
+  genre?: string;
+  fields: { key: string; label: string; values: string[]; summaryValues: string[] }[];
 }
 
 export const publicationCatalog: PublicationCatalog = {
@@ -69,6 +73,7 @@ export const publicationCatalog: PublicationCatalog = {
   })),
   childSelectors: catalog.childSelectors,
   footnotes: catalog.footnotes,
+  genres: publicationGenres,
 };
 
 function invalid(): never {
@@ -110,20 +115,27 @@ export function describePublication(
   if (!type) return null;
   const category = type.categories?.find((branch) => branch.id === details.categoryId);
   const lang = language === 'zh' || language === 'ch' ? 'ch' : language === 'en' ? 'en' : 'ru';
+  const genre = publicationGenres.flatMap((group) => group.options).find((option) => option.id === details.genreKey);
   return {
     type: type.label[lang],
     ...(category && { category: category.label[lang] }),
+    ...(genre && { genre: genre.label[lang].replace(/\*$/, '') }),
     fields: branchFields(type, category).flatMap((field) => {
-      const values = (details.fields?.[field.key] ?? []).flatMap((selection) => {
+      const options = (details.fields?.[field.key] ?? []).flatMap((selection) => {
         const option = optionById(field.options, selection.optionId);
         if (!option || option.isNone) return [];
         const format = option.childSelect === 'format'
           ? option.children?.find((item) => item.id === selection.formatId && !item.isNone)?.label[lang]
           : undefined;
         const attribute = option.attributeOptions?.find((item) => item.id === selection.attributeId)?.label[lang];
-        return [[option.label[lang], format, attribute].filter(Boolean).join(' · ')];
+        return [{ name: option.label[lang], description: [option.label[lang], attribute, format].filter(Boolean).join(', ') }];
       });
-      return values.length ? [{ key: field.key, label: field.label[lang], values }] : [];
+      return options.length ? [{
+        key: field.key,
+        label: field.label[lang],
+        values: options.map(({ description }) => description),
+        summaryValues: options.map(({ name }) => name),
+      }] : [];
     }),
   };
 }
@@ -165,12 +177,13 @@ export function parsePublicationDetails(raw?: string): PublicationDetails | null
     invalid();
   }
   const value = record(payload);
-  keys(value, ['version', 'artTypeId', 'categoryId', 'fields', 'dimensions', 'year', 'rentalOptIn']);
+  keys(value, ['version', 'artTypeId', 'categoryId', 'genreKey', 'fields', 'dimensions', 'year', 'rentalOptIn']);
   if (value.version !== publicationCatalog.schemaVersion || typeof value.rentalOptIn !== 'boolean') invalid();
   const type = publicationCatalog.artTypes.find((branch) => branch.id === value.artTypeId);
   if (!type) invalid();
   const category = type.categories?.find((branch) => branch.id === value.categoryId);
   if (type.categories?.length ? !category : value.categoryId !== undefined) invalid();
+  const genre = value.genreKey === undefined ? undefined : getPublicationGenre(value.genreKey, type.id);
   const fields = branchFields(type, category);
   const selections: PublicationDetails['fields'] = {};
   for (const [key, entries] of Object.entries(record(value.fields))) {
@@ -193,6 +206,7 @@ export function parsePublicationDetails(raw?: string): PublicationDetails | null
     version: publicationCatalog.schemaVersion,
     artTypeId: type.id,
     ...(category && { categoryId: category.id }),
+    ...(genre && { genreKey: genre.id }),
     fields: selections,
     dimensions: size,
     ...(typeof year === 'number' && { year }),

@@ -27,6 +27,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 import { ArtsService } from './arts.service';
 import { publicationCatalog, type PublicationCatalog } from './publication-details';
+import { galleryGenres, type GalleryGenre } from './publication-genres';
 import { CreateArtDto } from './dto/create-art.dto';
 import { UpdateArtDTO } from './dto/update-art.dto';
 import { ModerateArtDto } from './dto/moderate-art.dto';
@@ -64,6 +65,11 @@ export class ArtsController {
     return publicationCatalog;
   }
 
+  @Get('genres')
+  getGalleryGenres(): GalleryGenre[] {
+    return galleryGenres;
+  }
+
   @ApiOperation({ summary: 'Получение топ-10 картин для главной' })
   @Get('top')
   @Roles(Role.Admin, Role.Moderator, Role.Author, Role.Visitor, Role.User)
@@ -81,11 +87,13 @@ export class ArtsController {
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('lang') lang = 'ru',
+    @Query('genre') genre?: string,
   ) {
     return this.artsService.getModeratedArts(
       Number(page) || 1,
       Number(limit) || 10,
       contentLanguage(lang),
+      genre,
     );
   }
 
@@ -150,12 +158,14 @@ export class ArtsController {
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('lang') lang = 'ru',
+    @Query('genre') genre?: string,
   ) {
     return this.artsService.searchArts(
       q,
       Number(page) || 1,
       Number(limit) || 20,
       contentLanguage(lang),
+      genre,
     );
   }
 

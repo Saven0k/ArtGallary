@@ -2,7 +2,6 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ART_CURRENCIES, createArt, getPublicationCatalog, type CurrencyType } from '../../../../api/arts/main.api';
 import type { CatalogLabel, Dimension, PublicationCatalog, PublicationDetails, PublicationSelection } from '../../../../api/arts/publication.types';
-import { getAllGenres, type Genre } from '../../../../api/genres/main.api';
 import { getAllStyles, type Style } from '../../../../api/styles/main.api';
 import { getAuthors, type AuthorProfileResponse } from '../../../../api/authors/main.api';
 import { useAuth } from '../../../../hooks/useAuth';
@@ -10,6 +9,7 @@ import { useLanguage } from '../../../../hooks/useLanguage';
 import { LocationSelect } from '../../../layout/LocationSelect/LocationSelect';
 import { artFormTranslations } from '../lang';
 import { PublicationOptions, PublicationPicker } from './PublicationOptions';
+import { GenreOptions, GenreSuggestions } from './GenreOptions';
 import { publicationTranslations } from './lang';
 import cameraIcon from './icons/camera.svg';
 import tipIcon from './icons/tip.svg';
@@ -30,7 +30,7 @@ const CreateArtForm = () => {
     const [catalog, setCatalog] = useState<PublicationCatalog>();
     const [catalogError, setCatalogError] = useState(false);
     const [attempt, setAttempt] = useState(0);
-    const [genres, setGenres] = useState<Genre[]>([]);
+    const [genreKey, setGenreKey] = useState('');
     const [styles, setStyles] = useState<Style[]>([]);
     const [authors, setAuthors] = useState<AuthorProfileResponse[]>([]);
     const [kind, setKind] = useState('');
@@ -62,8 +62,8 @@ const CreateArtForm = () => {
 
     useEffect(() => {
         let current = true;
-        Promise.all([getAllGenres(language), getAllStyles()]).then(([nextGenres, nextStyles]) => {
-            if (current) { setGenres(nextGenres); setStyles(nextStyles); }
+        getAllStyles().then((nextStyles) => {
+            if (current) setStyles(nextStyles);
         });
         if (user?.role === 'admin') getAuthors(1, 100, language).then((result) => {
             if (current) setAuthors(result?.data ?? []);
@@ -84,6 +84,8 @@ const CreateArtForm = () => {
 
     const type = catalog?.artTypes.find((branch) => branch.id === kind || branch.categories?.some((category) => category.id === kind));
     const category = type?.categories?.find((branch) => branch.id === kind);
+    const genreGroups = (catalog?.genres ?? []).filter((group) => group.artTypes.includes(type?.id ?? ''));
+    const selectedGenre = genreGroups.flatMap((group) => group.options).find((genre) => genre.id === genreKey);
     const visibleFields = category
         ? [...(type?.fields ?? []).filter((field) => field.inheritToCategories), ...(category.fields ?? [])]
         : type?.fields ?? [];
@@ -105,13 +107,12 @@ const CreateArtForm = () => {
         setImage(file);
     }
 
-    function addTag() {
-        const next = tag.trim();
-        if (!next) return;
-        if (tags.some((item) => item.toLowerCase() === next.toLowerCase())) { setTag(''); return; }
-        if (tags.length >= 20) { setTagLimit(true); return; }
+    function addTag(input: string) {
+        const next = input.trim();
+        if (!next || tags.some((item) => item.toLowerCase() === next.toLowerCase())) return true;
+        if (tags.length >= 20) { setTagLimit(true); return false; }
         setTags([...tags, next]);
-        setTag('');
+        return true;
     }
 
     async function publish(event: FormEvent<HTMLFormElement>) {
@@ -132,6 +133,7 @@ const CreateArtForm = () => {
             version: catalog.schemaVersion,
             artTypeId: type.id,
             ...(category && { categoryId: category.id }),
+            ...(selectedGenre && { genreKey: selectedGenre.id }),
             fields,
             dimensions,
             ...(value('year') && { year: Number(value('year')) }),
@@ -145,7 +147,7 @@ const CreateArtForm = () => {
                 date_published: new Date().toISOString(),
                 cost: value('cost') ? Number(value('cost')) : null,
                 currency: value('cost') ? currency : null,
-                genre_id: Number(value('genre')) || null, style_id: Number(value('style')) || null,
+                style_id: Number(value('style')) || null,
                 country_id: countryId ?? null, city_id: cityId ?? null,
                 author_id: user.role === 'admin' ? Number(value('author')) : user.id,
                 image_path: image, is_adult: form.has('adult'), tags: nextTags, publication_details: details,
@@ -209,14 +211,23 @@ const CreateArtForm = () => {
                 <PublicationPicker label={t.kind} display={kindLabel} caption={caption} choose={t.use} placeholder={!type}
                     options={catalog.artTypes.map((branch) => ({ ...branch, children: branch.categories }))}
                     onSelect={(option) => {
-                        if (kind !== option.id) { setKind(option.id); setFields({}); }
+                        if (kind !== option.id) {
+                            const nextType = catalog.artTypes.find((branch) => branch.id === option.id
+                                || branch.categories?.some((child) => child.id === option.id));
+                            if (!catalog.genres?.some((group) => group.artTypes.includes(nextType?.id ?? '')
+                                && group.options.some((genre) => genre.id === genreKey))) setGenreKey('');
+                            setKind(option.id);
+                            setFields({});
+                        }
                         setError(undefined);
                         return true;
                     }} />
-                <label>{t.genre}<select name="genre" className="publication__select" defaultValue="">
+                <label>{t.genre}<select className="publication__select" aria-label={t.genre}
+                    aria-describedby={selectedGenre?.copyright ? 'publication-genre-copyright' : undefined} disabled={!type} value={selectedGenre?.id ?? ''}
+                    onChange={(event) => setGenreKey(event.target.value)}>
                     <option value="">{t.chooseGenre}</option>
-                    {genres.map((genre) => <option key={genre.id} value={genre.id}>{genre.title}</option>)}
-                </select></label>
+                    <GenreOptions groups={genreGroups} caption={caption} />
+                </select>{selectedGenre?.copyright && <small id="publication-genre-copyright" className="publication__hint">{t.genreCopyright}</small>}</label>
                 <label>{t.style}<select name="style" className="publication__select" defaultValue="">
                     <option value="">{t.chooseStyle}</option>
                     {styles.map((style) => <option key={style.id} value={style.id}>{style.name}</option>)}
@@ -259,12 +270,17 @@ const CreateArtForm = () => {
                 <p className="publication__hint">{t.tagsHint}</p>
                 <div className="publication__tags">
                     <input aria-label={t.tags} placeholder={t.tagPlaceholder} value={tag} maxLength={50} onChange={(event) => setTag(event.target.value)}
-                        onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); addTag(); } }} />
+                        onKeyDown={(event) => {
+                            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+                            event.preventDefault();
+                            if (addTag(tag)) setTag('');
+                        }} />
                     {tags.map((item) => <button key={item} type="button" className="publication__chip" aria-label={t.remove + ' ' + item}
                         onClick={() => { setTags(tags.filter((value) => value !== item)); setTagLimit(false); }}>
                         {item}<img src={removeIcon} alt="" />
                     </button>)}
                 </div>
+                {selectedGenre && <GenreSuggestions key={selectedGenre.id} tags={selectedGenre.tags} selected={tags} onAdd={addTag} />}
                 {tagLimit && <p className="publication__error-text" role="alert">{t.tagsLimit}</p>}
             </section>
             <div className="publication__actions">

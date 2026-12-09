@@ -52,7 +52,8 @@ const ArtDetail = ({ art, canEdit, canSeeImage }: { art: Art; canEdit: boolean; 
     const weight = details?.dimensions.weight;
     const material = fields.filter(({ key }) => key === 'support' || key === 'material')
         .sort((left, right) => left.key === right.key ? 0 : left.key === 'support' ? -1 : 1)
-        .flatMap(({ values }) => values).join(', ');
+        .flatMap(({ values, summaryValues }) => summaryValues ?? values).join(', ');
+    const genre = display?.genre ?? art.genre?.title;
     const location = art.city?.name || art.city?.name_ru || art.city?.name_en
         || art.country?.name || art.country?.name_ru || art.country?.name_en;
     const type = [display?.type, display?.category !== display?.type ? display?.category : undefined].filter(Boolean).join(' / ');
@@ -64,7 +65,7 @@ const ArtDetail = ({ art, canEdit, canSeeImage }: { art: Art; canEdit: boolean; 
     const purchasable = art.status === ART_STATUS.ON_SALE && (art.cost ?? 0) > 0
         && typeof art.moderate !== 'string' && art.moderate?.moderate === true;
     const flat = details?.artTypeId === 'painting' || details?.artTypeId === 'graphic-art';
-    const hasProperties = Boolean(type || fields.length || weight != null || art.genre?.title || art.style?.name);
+    const hasProperties = Boolean(type || fields.length || weight != null || genre || art.style?.name);
 
     async function runAction(action: 'like' | 'cart') {
         if (busy) return;
@@ -162,7 +163,7 @@ const ArtDetail = ({ art, canEdit, canSeeImage }: { art: Art; canEdit: boolean; 
                             {type && <div><dt>{copy.type}</dt><dd>{type}</dd></div>}
                             {fields.map((field) => <div key={field.key}><dt>{field.label}</dt><dd>{field.values.join(', ')}</dd></div>)}
                             {weight != null && <div><dt>{copy.weight}</dt><dd>{weight.toLocaleString(language)} {copy.kg}</dd></div>}
-                            {art.genre?.title && <div><dt>{copy.genre}</dt><dd>{art.genre.title}</dd></div>}
+                            {genre && <div><dt>{copy.genre}</dt><dd>{genre}</dd></div>}
                             {art.style?.name && <div><dt>{copy.style}</dt><dd>{art.style.name}</dd></div>}
                         </dl>
                     </details>}

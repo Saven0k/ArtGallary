@@ -10,6 +10,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
   ValidateIf,
 } from 'class-validator';
@@ -39,6 +40,7 @@ export class UpdateArtDTO {
   @IsOptional() @Transform(nullableNumber) @IsInt() @Min(1) genre_id?:
     | number
     | null;
+  @IsOptional() @IsString() @MaxLength(40) genre_key?: string | null;
   @IsOptional() @Transform(nullableNumber) @IsInt() @Min(1) style_id?:
     | number
     | null;

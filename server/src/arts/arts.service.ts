@@ -4,6 +4,7 @@ import { type ModerateObject } from '../types/moderate.types';
 import { type UploadedImage } from '../files/files.service';
 // arts.service.ts
 import {
+  BadRequestException,
   ConflictException,
   HttpException,
   HttpStatus,
@@ -37,6 +38,7 @@ import { NotificationService } from 'src/notifications/notification.service';
 import { LocationService } from '../location/location.service';
 import { Role } from '../auth/enums/role.enum';
 import { describePublication, parsePublicationDetails } from './publication-details';
+import { getPublicationGenre, publicationGenres } from './publication-genres';
 
 type Lang = 'ru' | 'en' | 'zh';
 type FilterType = 'all' | 'moderated' | 'unmoderated';
@@ -95,6 +97,7 @@ export class ArtsService {
         {
           ...this.buildArtData(dto, artistId),
           ...(publicationDetails && { publication_details: publicationDetails }),
+          ...(publicationDetails?.genreKey && { genre_id: null }),
           image_path: fileName,
           score: 0,
           status: ART_STATUS.ON_SALE,
@@ -179,11 +182,11 @@ export class ArtsService {
     return this.getArtsWithFilters(page, limit, lang, 'unmoderated');
   }
 
-  async getModeratedArts(page = 1, limit = 12, lang: string = 'ru') {
+  async getModeratedArts(page = 1, limit = 12, lang: string = 'ru', genre?: string) {
     const offset = (page - 1) * limit;
 
     const { count, rows } = await this.artRepository.findAndCountAll({
-      where: this.publicArtWhere(),
+      where: this.publicArtWhere(await this.galleryGenreWhere(genre)),
       include: this.getDefaultIncludesWithLocation(lang, true),
       order: [
         ['score', 'DESC'],
@@ -234,10 +237,20 @@ export class ArtsService {
     });
     if (!art) throw new HttpException('Art not found', HttpStatus.NOT_FOUND);
 
+    const { tags, genre_key, ...updateData } = dto;
+    const update: typeof updateData & Pick<Partial<Art>, 'publication_details'> = updateData;
+    if (genre_key !== undefined) {
+      if (!art.publication_details) throw new BadRequestException('Publication details are required for a catalog genre');
+      const details = { ...art.publication_details };
+      if (genre_key === null) delete details.genreKey;
+      else details.genreKey = getPublicationGenre(genre_key, details.artTypeId).id;
+      update.genre_id = null;
+      update.publication_details = details;
+    }
+
     try {
-      const { tags, ...updateData } = dto;
-      if (Object.keys(updateData).length) {
-        await this.artRepository.update(updateData, { where: { id } });
+      if (Object.keys(update).length) {
+        await this.artRepository.update(update, { where: { id } });
       }
       if (tags !== undefined)
         await this.tagsService.updateTagsForArt(art, tags);
@@ -558,7 +571,7 @@ export class ArtsService {
     return { count };
   }
 
-  async searchArts(query: string, page = 1, limit = 20, lang: Lang = 'ru') {
+  async searchArts(query: string, page = 1, limit = 20, lang: Lang = 'ru', genre?: string) {
     if (!query || query.trim().length < 2) {
       return { arts: [], pagination: this.buildPagination(0, page, limit) };
     }
@@ -568,7 +581,7 @@ export class ArtsService {
 
     const { count, rows } = await this.artRepository.findAndCountAll({
       where: {
-        ...this.publicArtWhere(),
+        ...this.publicArtWhere(await this.galleryGenreWhere(genre)),
         [Op.or]: [
           { title: { [Op.iLike]: q } },
           { description: { [Op.iLike]: q } },
@@ -754,12 +767,29 @@ export class ArtsService {
     return art ? this.formatArtWithLocation(art.toJSON<Art>(), lang) : null;
   }
 
-  private publicArtWhere() {
+  private async galleryGenreWhere(genre?: string): Promise<WhereOptions<Art> | undefined> {
+    if (!genre) return;
+    const group = publicationGenres.find(({ id }) => id === genre);
+    if (!group) throw new BadRequestException('Unknown gallery genre');
+    const legacy = await Genre.findAll({
+      attributes: ['id'],
+      where: { title: { [Op.in]: group.legacyTitles } },
+    });
+    const genreKey = this.sequelize.literal(`"Art"."publication_details"->>'genreKey'`);
+    return {
+      [Op.or]: [
+        this.sequelize.where(genreKey, { [Op.in]: group.options.map(({ id }) => id) }),
+        { genre_id: { [Op.in]: legacy.map(({ id }) => id) } },
+      ],
+    };
+  }
+
+  private publicArtWhere(genre?: WhereOptions<Art>) {
     return {
       status: { [Op.ne]: ART_STATUS.ARCHIVED },
-      [Op.and]: this.sequelize.literal(
+      [Op.and]: [this.sequelize.literal(
         `"Art"."moderate"::jsonb ->> 'moderate' = 'true'`,
-      ),
+      ), ...(genre ? [genre] : [])],
     };
   }
 

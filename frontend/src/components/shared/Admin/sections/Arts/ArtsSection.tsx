@@ -384,7 +384,7 @@ const ArtsSection = () => {
                                 <div>
                                     <dt>{t.viewModal.genre}</dt>
                                     <dd>
-                                        {viewArt.genre?.title ??
+                                        {viewArt.publication_display?.genre ?? viewArt.genre?.title ??
                                             t.viewModal.notSpecified}
                                     </dd>
                                 </div>

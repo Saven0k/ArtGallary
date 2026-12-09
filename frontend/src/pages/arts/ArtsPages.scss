@@ -183,6 +183,40 @@
         }
     }
 
+    &__genres {
+        min-width: 0;
+        margin: 0 0 24px;
+        padding: 12px 0 16px;
+        border: 0;
+        border-bottom: 1px solid var(--neutral-grey);
+    }
+
+    &__genre-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        &[hidden] { display: none; }
+        &[id]:not([hidden]) { display: contents; }
+
+        button {
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--brand-gold-light);
+            border-radius: var(--radius-full);
+            background: #fff;
+            color: var(--nav-brown);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        button[aria-pressed='true'] {
+            background: var(--nav-brown);
+            border-color: var(--nav-brown);
+            color: #fff;
+        }
+    }
+
     &__create:focus-visible,
     &__search :focus-visible,
     &__pagination button:focus-visible {

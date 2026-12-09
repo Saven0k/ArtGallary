@@ -39,6 +39,22 @@ export interface PublicationCatalog {
     artTypes: CatalogArtType[];
     childSelectors: Record<string, { label: CatalogLabel }>;
     footnotes: Record<string, { symbol: string; text: CatalogLabel }>;
+    genres: PublicationGenreGroup[];
+}
+
+export interface GalleryGenre {
+    id: string;
+    label: CatalogLabel;
+}
+
+export interface PublicationGenre extends GalleryGenre {
+    tags: CatalogLabel[];
+    copyright?: boolean;
+}
+
+export interface PublicationGenreGroup extends GalleryGenre {
+    artTypes: string[];
+    options: PublicationGenre[];
 }
 
 export interface PublicationSelection {
@@ -51,6 +67,7 @@ export interface PublicationDetails {
     version: number;
     artTypeId: string;
     categoryId?: string;
+    genreKey?: string;
     fields: Record<string, PublicationSelection[]>;
     dimensions: Partial<Record<Dimension, number>>;
     year?: number;
@@ -60,5 +77,6 @@ export interface PublicationDetails {
 export interface PublicationDisplay {
     type: string;
     category?: string;
-    fields: { key: string; label: string; values: string[] }[];
+    genre?: string;
+    fields: { key: string; label: string; values: string[]; summaryValues?: string[] }[];
 }

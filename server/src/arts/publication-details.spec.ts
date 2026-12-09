@@ -1,4 +1,5 @@
 import { describePublication, parsePublicationDetails, publicationCatalog } from './publication-details';
+import { galleryGenres, publicationGenres } from './publication-genres';
 
 const painting = {
   version: publicationCatalog.schemaVersion,
@@ -19,7 +20,7 @@ describe('artwork publication details', () => {
       type: 'Painting',
       fields: [
         { key: 'technique', values: ['Ebru'] },
-        { key: 'support', values: ['Canvas · Primed'] },
+        { key: 'support', values: ['Canvas, Primed'], summaryValues: ['Canvas'] },
       ],
     });
     expect(describePublication({
@@ -30,6 +31,35 @@ describe('artwork publication details', () => {
       type: '雕塑',
       fields: [],
     });
+  });
+
+  it('keeps the author genres, buyer groups and localized suggestions in sync', () => {
+    expect(galleryGenres.slice(0, 6).map(({ id }) => id)).toEqual([
+      'portrait', 'landscape', 'still-life', 'abstract', 'marine', 'nude',
+    ]);
+    expect(galleryGenres).toHaveLength(20);
+    const options = publicationGenres.flatMap((group) => group.options);
+    expect(new Set(options.map(({ id }) => id)).size).toBe(26);
+    for (const { tags } of options) {
+      for (const language of ['ru', 'en', 'ch'] as const) {
+        expect(tags.every((tag) => tag[language])).toBe(true);
+        expect(new Set(tags.map((tag) => tag[language])).size).toBeGreaterThanOrEqual(20);
+      }
+    }
+
+    const art = parsePublicationDetails(JSON.stringify({ ...painting, genreKey: 'cityscape' }));
+    expect(describePublication(art, 'ru')?.genre).toBe('Городской пейзаж');
+    expect(() => parsePublicationDetails(JSON.stringify({ ...painting, genreKey: 'ornament' }))).toThrow('Genre is unavailable');
+  });
+
+  it('shows the preparation before the format and keeps both out of the preview', () => {
+    const details = parsePublicationDetails(JSON.stringify({
+      ...painting,
+      fields: { support: [{ optionId: 'as81', formatId: 'as82', attributeId: 'as83' }] },
+    }));
+    const [support] = describePublication(details, 'ru')?.fields ?? [];
+    expect(support.values[0]).toMatch(/^Холст, Грунтованный, .+$/);
+    expect(support.summaryValues).toEqual(['Холст']);
   });
 
   it('accepts a legacy publication and keeps a canvas attribute independent of the format', () => {

@@ -116,16 +116,16 @@ export function PublicationOptions({ field, catalog, selected, onChange, caption
         {single && <div className="publication__refinements">
             {formats && <label>{caption(catalog.childSelectors.format.label)}
                 <select className="publication__select" value={single.entry.formatId ?? ''} onChange={(event) =>
-                    onChange([{ ...single.entry, formatId: event.target.value || undefined }])}>
+                    onChange([{ ...single.entry, formatId: event.target.value || undefined,
+                        attributeId: event.target.value ? single.entry.attributeId : undefined }])}>
                     <option value="">{copy.choose}</option>
                     {formats.map((item) => <option key={item.id} value={item.id}>{caption(item.label)}</option>)}
                 </select>
             </label>}
-            {attributes && <fieldset className="publication__attributes">
-                <legend>{caption(catalog.childSelectors.attribute.label)}</legend>
+            {attributes && (!formats?.length || single.entry.formatId) && <fieldset className="publication__attributes" aria-label={copy.preparation}>
                 {attributes.map((option) => <label key={option.id}>
-                    <input type="radio" name={id} checked={single.entry.attributeId === option.id}
-                        onChange={() => onChange([{ ...single.entry, attributeId: option.id }])} />
+                    <input type="checkbox" name={id} checked={single.entry.attributeId === option.id}
+                        onChange={(event) => onChange([{ ...single.entry, attributeId: event.target.checked ? option.id : undefined }])} />
                     {caption(option.label)}
                 </label>)}
             </fieldset>}

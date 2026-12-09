@@ -3,7 +3,7 @@ import { apiFetch } from '../request';
 import { BASE_URL_API } from "../main.api";
 import type { Genre } from "../genres/main.api";
 import type { Style } from "../styles/main.api";
-import type { PublicationCatalog, PublicationDetails, PublicationDisplay } from './publication.types';
+import type { GalleryGenre, PublicationCatalog, PublicationDetails, PublicationDisplay } from './publication.types';
 
 const BASE_URL = `${BASE_URL_API}/arts`;
 
@@ -143,6 +143,7 @@ export type UpdateArtData = Partial<{
     city_id: number | null;
     country_id: number | null;
     genre_id: number | null;
+    genre_key: string | null;
     style_id: number | null;
     is_adult: boolean;
     tags: string[];
@@ -172,9 +173,16 @@ export const getAllArts = async (page = 1, limit = 10, lang = 'ru'): Promise<Art
     } catch (e) { console.error("getAllArts error:", e); return null; }
 };
 
-export const getModeratedArts = async (page = 1, limit = 10, lang = 'ru'): Promise<ArtsResponse | null> => {
+export const getGalleryGenres = async (signal?: AbortSignal): Promise<GalleryGenre[]> => {
+    const response = await apiFetch(`${BASE_URL}/genres`, { signal });
+    if (!response.ok) throw new Error('Failed to load gallery genres');
+    return response.json();
+};
+
+export const getModeratedArts = async (page = 1, limit = 10, lang = 'ru', genre?: string): Promise<ArtsResponse | null> => {
     try {
-        const res = await apiFetch(`${BASE_URL}/moderated?page=${page}&limit=${limit}&lang=${lang}`, { credentials: "include" });
+        const filter = genre ? `&genre=${encodeURIComponent(genre)}` : '';
+        const res = await apiFetch(`${BASE_URL}/moderated?page=${page}&limit=${limit}&lang=${lang}${filter}`, { credentials: "include" });
         if (!res.ok) throw new Error();
         return await res.json();
     } catch (e) { console.error("getModeratedArts error:", e); return null; }
@@ -420,10 +428,12 @@ export const searchArts = async (
     page = 1,
     limit = 20,
     lang = 'ru',
+    genre?: string,
 ): Promise<ArtsResponse | null> => {
     try {
+        const filter = genre ? `&genre=${encodeURIComponent(genre)}` : '';
         const res = await apiFetch(
-            `${BASE_URL}/search?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}&lang=${lang}`,
+            `${BASE_URL}/search?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}&lang=${lang}${filter}`,
             { credentials: 'include' },
         );
         if (!res.ok) throw new Error();
