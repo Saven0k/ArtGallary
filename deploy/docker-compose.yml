@@ -25,7 +25,9 @@ services:
       retries: 20
 
   server:
-    build: ../server
+    build:
+      context: ..
+      dockerfile: server/Dockerfile.coolify
     restart: unless-stopped
     env_file:
       - ../server/.production.env

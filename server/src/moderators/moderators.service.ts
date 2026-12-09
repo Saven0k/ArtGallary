@@ -6,8 +6,11 @@ import {
   NotFoundException,
   ConflictException,
   Inject,
+  OnApplicationBootstrap,
 } from '@nestjs/common';
+import { isEmail } from 'class-validator';
 import { InjectModel, InjectConnection } from '@nestjs/sequelize';
+import { UniqueConstraintError } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { Moderator } from './moderator.model';
 import { User } from '../users/users.model';
@@ -17,7 +20,7 @@ import { WINSTON_MODULE_PROVIDER, WinstonLogger } from 'nest-winston';
 import { PasswordService } from '../password/password.service';
 
 @Injectable()
-export class ModeratorsService {
+export class ModeratorsService implements OnApplicationBootstrap {
   private readonly USER_ATTRS = [
     'id',
     'email',
@@ -41,6 +44,53 @@ export class ModeratorsService {
     @InjectConnection() private readonly sequelize: Sequelize,
     private readonly passwordService: PasswordService,
   ) {}
+
+  async onApplicationBootstrap() {
+    const accounts = [1, 2].flatMap((number) => {
+      const email = process.env[`MODERATOR_${number}_EMAIL`]?.trim().toLowerCase();
+      const password = process.env[`MODERATOR_${number}_PASSWORD`];
+      if (!email && !password) return [];
+      if (
+        !email ||
+        !isEmail(email) ||
+        !password ||
+        password.length < 16 ||
+        Buffer.byteLength(password) > 72
+      ) {
+        throw new Error(
+          `Invalid MODERATOR_${number}_EMAIL or MODERATOR_${number}_PASSWORD`,
+        );
+      }
+      return [{ number, email, password }];
+    });
+    if (!accounts.length) return;
+    if (new Set(accounts.map(({ email }) => email)).size !== accounts.length) {
+      throw new Error('Configured moderator emails must be different');
+    }
+
+    const admin = await this.userRepository.findOne({
+      where: { email: process.env.ADMIN_EMAIL || 'admin@mail.ru', role: 'admin' },
+    });
+
+    for (const { number, email, password } of accounts) {
+      if (await this.userRepository.findOne({ where: { email } })) continue;
+      try {
+        await this.createModerator(
+          {
+            email,
+            password,
+            name: 'Модератор',
+            surname: `№${number}`,
+            gender: 'M',
+            date_birthday: '1990-01-01',
+          },
+          admin?.id ?? null,
+        );
+      } catch (error) {
+        if (!(error instanceof ConflictException)) throw error;
+      }
+    }
+  }
 
   private get userInclude() {
     return {
@@ -95,6 +145,9 @@ export class ModeratorsService {
       return this.getModeratorById(moderator.id);
     } catch (e) {
       await transaction.rollback();
+      if (e instanceof UniqueConstraintError) {
+        throw new ConflictException('Пользователь с таким email уже существует');
+      }
       this.handleError('createModerator', e);
     }
   }

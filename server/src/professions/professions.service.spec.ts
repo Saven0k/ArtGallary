@@ -34,20 +34,15 @@ function fixture(initial: SeedProfession[] = []) {
   };
 }
 
-test('server initialization fills the empty professions table with nine named descriptions', async () => {
+test('server initialization creates one profession per publication art type', async () => {
   const f = fixture();
   await f.module.onModuleInit();
   expect([...f.records.keys()].sort()).toEqual(
     [
-      'Художник',
+      'Живописец',
       'Скульптор',
-      'Фотограф',
-      'Графический дизайнер',
-      'Иллюстратор',
-      'Архитектор',
-      'Керамист',
-      'Реставратор',
-      'Художник по костюмам',
+      'Художник-график',
+      'Художник по мозаике и витражу',
     ].sort(),
   );
   for (const record of f.records.values())
@@ -56,7 +51,7 @@ test('server initialization fills the empty professions table with nine named de
     success: true,
     created: 0,
   });
-  expect(f.records.size).toBe(9);
+  expect(f.records.size).toBe(4);
 });
 
 test('startup adds missing defaults without replacing existing professions or custom records', async () => {
@@ -72,11 +67,11 @@ test('startup adds missing defaults without replacing existing professions or cu
   };
   const f = fixture([artist, custom]);
   await f.module.onModuleInit();
-  expect(f.records.size).toBe(10);
+  expect(f.records.size).toBe(6);
   expect(f.records.get(artist.name)).toBe(artist);
   expect(f.records.get(custom.name)).toBe(custom);
   await f.module.onModuleInit();
-  expect(f.records.size).toBe(10);
+  expect(f.records.size).toBe(6);
 });
 
 test('a failed database insert rejects startup and can be retried on the next launch', async () => {
@@ -89,7 +84,7 @@ test('a failed database insert rejects startup and can be retried on the next la
     expect(log).toHaveBeenCalled();
     expect(f.records.size).toBe(0);
     await f.module.onModuleInit();
-    expect(f.records.size).toBe(9);
+    expect(f.records.size).toBe(4);
   } finally {
     log.mockRestore();
   }

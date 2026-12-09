@@ -5,6 +5,8 @@ logs
 src/static
 .env
 .*.env
+.env.*.local
+dev.env
 .agnes
 *.md
 check-issues.js

@@ -4,6 +4,26 @@ import { InjectModel } from '@nestjs/sequelize';
 import { Profession } from './profession.model';
 import { CreateProfessionDto } from './dto/create-profession.dto';
 import { UpdateProfessionDto } from './dto/update-profession.dto';
+import { publicationCatalog } from '../arts/publication-details';
+
+const professionsByArtType: Record<string, CreateProfessionDto> = {
+  painting: {
+    name: 'Живописец',
+    description: 'Создаёт живописные произведения.',
+  },
+  'graphic-art': {
+    name: 'Художник-график',
+    description: 'Создаёт графические произведения.',
+  },
+  'mosaic-and-stained-glass': {
+    name: 'Художник по мозаике и витражу',
+    description: 'Создаёт мозаики и витражи.',
+  },
+  sculpture: {
+    name: 'Скульптор',
+    description: 'Создаёт объёмные произведения искусства.',
+  },
+};
 
 @Injectable()
 export class ProfessionsService {
@@ -57,49 +77,11 @@ export class ProfessionsService {
     message: string;
     created: number;
   }> {
-    const defaultProfessions: CreateProfessionDto[] = [
-      {
-        name: 'Художник',
-        description:
-          'Создает произведения изобразительного искусства (живопись, графика)',
-      },
-      {
-        name: 'Скульптор',
-        description:
-          'Создает трехмерные произведения искусства из различных материалов',
-      },
-      {
-        name: 'Фотограф',
-        description: 'Создает художественные и документальные фотографии',
-      },
-      {
-        name: 'Графический дизайнер',
-        description:
-          'Разрабатывает визуальные концепции и дизайн для различных медиа',
-      },
-      {
-        name: 'Иллюстратор',
-        description:
-          'Создает иллюстрации для книг, журналов, рекламы и цифровых проектов',
-      },
-      {
-        name: 'Архитектор',
-        description:
-          'Проектирует здания и сооружения с учетом эстетики и функциональности',
-      },
-      {
-        name: 'Керамист',
-        description: 'Создает художественные изделия из глины и керамики',
-      },
-      {
-        name: 'Реставратор',
-        description: 'Сохраняет и восстанавливает произведения искусства',
-      },
-      {
-        name: 'Художник по костюмам',
-        description: 'Создает костюмы для театральных и кинопостановок',
-      },
-    ];
+    const defaultProfessions = publicationCatalog.artTypes.map(({ id }) => {
+      const profession = professionsByArtType[id];
+      if (!profession) throw new Error(`Missing profession for art type ${id}`);
+      return profession;
+    });
 
     let createdCount = 0;
 
