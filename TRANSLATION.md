@@ -151,8 +151,7 @@ docker compose -f deploy/docker-compose.yml exec -T server npm run translations:
 Стек `compose.coolify.yaml` запускает Ollama как внутренний сервис `translator`. Его API доступен бэкенду по адресу `http://translator:11434`. Порт в интернет не публикуется. Таблица переводов создаётся миграцией при запуске бэкенда.
 
 1. Разверни актуальный коммит. В **Terminal** контейнера `translator` выполни `ollama pull translategemma:4b`. Веса загружаются один раз и хранятся в Docker volume.
-2. Задай для приложения `TRANSLATION_ENABLED=true` и перезапусти приложение. Значения `TRANSLATION_URL` и `TRANSLATION_MODEL` уже настроены по умолчанию для этого сервиса.
-3. Открой опубликованную работу на английском или китайском. Если первый запрос вернул оригинал со статусом `pending`, повтори после заполнения кеша. Для предварительного заполнения можно запустить `npm run translations:warm -- en` или `npm run translations:warm -- zh` в терминале контейнера `server`.
+2. Открой опубликованную работу на английском или китайском. Перевод включён в Compose. Если первый запрос вернул оригинал со статусом `pending`, повтори после заполнения кеша. Для предварительного заполнения можно запустить `npm run translations:warm -- en` или `npm run translations:warm -- zh` в терминале контейнера `server`.
 
 ## Проверка и обслуживание
 
@@ -184,7 +183,7 @@ docker compose -f deploy/translation.compose.yml exec -T translator ollama stop 
 docker compose -f deploy/translation.compose.yml stop
 ```
 
-Для отключения функции установи `TRANSLATION_ENABLED=false` и перезапусти бек. Кеш входит в обычную резервную копию PostgreSQL. Не используй `down -v`, если хочешь сохранить скачанные веса. Порт 11434 доступен только с этого ПК; пробрасывать его на роутере не нужно.
+При локальном запуске для отключения перевода установи `TRANSLATION_ENABLED=false` в env и перезапусти бэкенд. В Coolify этот параметр задаётся в `compose.coolify.yaml`. Кеш входит в обычную резервную копию PostgreSQL. Не используй `down -v`, если хочешь сохранить скачанные веса. Порт 11434 доступен только с этого ПК. Пробрасывать его на роутере не нужно.
 
 ## Качество и ручные исправления
 
