@@ -58,6 +58,7 @@ export const sidebarTranslations = {
 
 
         admin: {
+            myProfile: 'Мой профиль',
             panel: 'Админка',
             help: 'Помощь',
             feedback: 'Обратная связь'
@@ -131,6 +132,7 @@ export const sidebarTranslations = {
         },
 
         admin: {
+            myProfile: 'My Profile',
             panel: 'Admin panel',
             help: 'Help',
             feedback: 'Feedback'
@@ -203,6 +205,7 @@ export const sidebarTranslations = {
         },
 
         admin: {
+            myProfile: '我的个人资料',
             panel: '管理后台',
             help: '帮助',
             feedback: '反馈'

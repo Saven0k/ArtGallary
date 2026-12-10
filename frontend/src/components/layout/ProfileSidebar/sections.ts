@@ -113,6 +113,12 @@ export const menuSectionsModerator: MenuSection[] = [
 
 export const menuSectionsAdmin: MenuSection[] = [
     {
+        titleKey: 'profile',
+        items: [
+            { icon: UserRound, labelKey: 'admin.myProfile', path: '/profile' },
+        ],
+    },
+    {
         titleKey: 'adminka',
         items: [
             { icon: LayoutDashboard, labelKey: 'admin.panel', path: '/admin' },
