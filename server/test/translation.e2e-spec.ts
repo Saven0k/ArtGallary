@@ -96,6 +96,12 @@ describe('translation HTTP contract', () => {
     });
     expect(response.headers['content-language']).toBe('zh');
     expect(response.headers['x-translation-status']).toBe('complete');
+    expect(translations.localize).toHaveBeenLastCalledWith(
+      original,
+      'zh',
+      '/works',
+      undefined,
+    );
     expect(original.title).toBe('Пейзаж');
   });
 

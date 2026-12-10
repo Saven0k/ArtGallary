@@ -31,7 +31,7 @@ export class TranslationInterceptor implements NestInterceptor {
           data,
           language,
           request.path,
-          request.method === 'GET' ? 15000 : 200,
+          request.method === 'GET' ? undefined : 200,
         );
         response.setHeader('X-Translation-Status', result.status);
         return result.data;

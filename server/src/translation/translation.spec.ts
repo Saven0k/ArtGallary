@@ -384,8 +384,8 @@ describe('content translation', () => {
           finish = resolve;
         }),
     );
-    const result = service.localize({ title: 'Пейзаж' }, 'en', '/arts', 100);
-    await jest.advanceTimersByTimeAsync(100);
+    const result = service.localize({ title: 'Пейзаж' }, 'en', '/arts');
+    await jest.advanceTimersByTimeAsync(500);
     expect(await result).toEqual({
       data: { title: 'Пейзаж' },
       status: 'pending',
@@ -397,7 +397,7 @@ describe('content translation', () => {
     );
     await jest.advanceTimersByTimeAsync(1);
     expect(
-      await service.localize({ title: 'Пейзаж' }, 'en', '/arts', 100),
+      await service.localize({ title: 'Пейзаж' }, 'en', '/arts'),
     ).toEqual({ data: { title: 'Landscape' }, status: 'complete' });
   });
 });

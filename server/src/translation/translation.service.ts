@@ -119,7 +119,7 @@ export class TranslationService {
     data: unknown,
     language: ContentLanguage,
     route: string,
-    budget = 15000,
+    budget = 500,
   ): Promise<{ data: unknown; status: string }> {
     let status = 'complete';
     let timer: ReturnType<typeof setTimeout>;
