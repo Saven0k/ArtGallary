@@ -5,6 +5,7 @@ import {
 } from '../notifications/notification.model';
 
 export type ContentLanguage = 'ru' | 'en' | 'zh';
+export type TranslationKind = 'text' | 'person-name';
 
 export function contentLanguage(value: unknown): ContentLanguage {
   if (typeof value !== 'string') return 'ru';
@@ -37,7 +38,7 @@ export async function translateContent(
   data: unknown,
   language: ContentLanguage,
   route: string,
-  translate: (text: string) => Promise<string>,
+  translate: (text: string, kind?: TranslationKind) => Promise<string>,
 ): Promise<unknown> {
   const plain: unknown = JSON.parse(JSON.stringify(data ?? null));
   const fields = new Set([
@@ -62,6 +63,9 @@ export async function translateContent(
     /(?:^|\.)(?:country|city|profession|genre|style|artType|art_type|tags)(?:\.|$)/;
   const dictionaryRoute =
     /^\/(?:genres|styles|professions|tags|art-types|location|stats\/countries)(?:\/|$)/;
+  const publicArtRoute =
+    /^\/(?:arts\/(?:moderated|top|search|\d+(?:\/similar)?)|authors\/\d+\/arts)\/?$/;
+  const authorRoute = /^\/authors(?:\/(?:moderated|top|\d+))?\/?$/;
 
   async function text(value: unknown): Promise<unknown> {
     if (Array.isArray(value)) return Promise.all(value.map(text));
@@ -136,12 +140,19 @@ export async function translateContent(
     }
     const identity =
       'surname' in object || 'email' in object || 'role' in object;
+    const publicAuthorName =
+      typeof object.name === 'string' &&
+      typeof object.surname === 'string' &&
+      ((publicArtRoute.test(route) && /(?:^|\.)author\.user$/.test(path)) ||
+        (authorRoute.test(route) && object.role === 'author'));
     if ('name_ru' in object || 'name_en' in object) {
       const preferred = object[`name_${language}`];
       object.name =
         typeof preferred === 'string' && preferred.trim()
           ? preferred
-          : await text(object.name_ru || object.name_en);
+          : await text(language === 'zh'
+              ? object.name_en || object.name_ru
+              : object.name_ru || object.name_en);
     }
     await Promise.all(
       Object.entries(object).map(async ([key, item]) => {
@@ -155,6 +166,13 @@ export async function translateContent(
           } catch {
             object[key] = item;
           }
+        } else if (
+          publicAuthorName &&
+          (key === 'name' || key === 'surname') &&
+          typeof item === 'string' &&
+          item.trim()
+        ) {
+          object[key] = await translate(item, 'person-name');
         } else if (
           fields.has(key) ||
           (key === 'name' &&

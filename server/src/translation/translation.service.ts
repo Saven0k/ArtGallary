@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import { ContentTranslation } from './translation.model';
 import {
   ContentLanguage,
+  TranslationKind,
   sourceLanguage,
   textChunks,
   translateContent,
@@ -46,13 +47,20 @@ export class TranslationService {
   async translateResult(
     text: string,
     target: ContentLanguage,
+    kind: TranslationKind = 'text',
   ): Promise<TranslationResult> {
     const source = sourceLanguage(text);
     if (!this.enabled || source === target || !/\p{L}/u.test(text))
       return { text, complete: true };
     if (text.length > 20000) return { text, complete: false };
     const key = createHash('sha256')
-      .update(JSON.stringify(['art-v1', this.model, source, target, text]))
+      .update(JSON.stringify([
+        kind === 'person-name' ? 'person-name-v1' : 'art-v1',
+        this.model,
+        source,
+        target,
+        text,
+      ]))
       .digest('hex');
     try {
       const saved = await this.cache.findByPk(key);
@@ -75,7 +83,7 @@ export class TranslationService {
               continue;
             }
             for (const chunk of textChunks(part))
-              translated += await this.generate(chunk, source, target);
+              translated += await this.generate(chunk, source, target, kind);
           }
           await this.cache.upsert({
             key,
@@ -115,8 +123,8 @@ export class TranslationService {
   ): Promise<{ data: unknown; status: string }> {
     let status = 'complete';
     let timer: ReturnType<typeof setTimeout>;
-    const task = translateContent(data, language, route, async (text) => {
-      const result = await this.translateResult(text, language);
+    const task = translateContent(data, language, route, async (text, kind) => {
+      const result = await this.translateResult(text, language, kind);
       if (!result.complete) status = 'partial';
       return result.text;
     }).then((result) => ({ data: result, status }));
@@ -136,9 +144,14 @@ export class TranslationService {
     text: string,
     source: ContentLanguage,
     target: ContentLanguage,
+    kind: TranslationKind,
   ): Promise<string> {
     const [from, sourceCode] = languages[source];
     const [to, targetCode] = languages[target];
+    const guidance =
+      kind === 'person-name'
+        ? 'This is a person’s name. Render its pronunciation in the target writing system without translating its meaning or adding words.'
+        : terminology[target];
     const response = await fetch(
       `${(process.env.TRANSLATION_URL || 'http://127.0.0.1:11434').replace(/\/$/, '')}/api/chat`,
       {
@@ -151,7 +164,7 @@ export class TranslationService {
           messages: [
             {
               role: 'user',
-              content: `You are a professional ${from} (${sourceCode}) to ${to} (${targetCode}) translator. Your goal is to accurately convey the meaning and nuances of the original ${from} text while adhering to ${to} grammar, vocabulary, and cultural sensitivities.\nProduce only the ${to} translation, without any additional explanations or commentary. ${terminology[target]} Please translate the following ${from} text into ${to}:\n\n\n${text}`,
+              content: `You are a professional ${from} (${sourceCode}) to ${to} (${targetCode}) translator. Your goal is to accurately convey the meaning and nuances of the original ${from} text while adhering to ${to} grammar, vocabulary, and cultural sensitivities.\nProduce only the ${to} translation, without any additional explanations or commentary. ${guidance} Please translate the following ${from} text into ${to}:\n\n\n${text}`,
             },
           ],
           options: { temperature: 0, num_ctx: 2048, num_predict: 1024 },

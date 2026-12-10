@@ -90,8 +90,8 @@ export interface AuthorListItemResponse {
   role: string;
   gender: Gender;
   avatar_path?: string;
-  city?: { id: number; name: string } | null;
-  country?: { id: number; name: string; iso2?: string } | null;
+  city?: Pick<City, 'id' | 'name_ru' | 'name_en'> & { name: string } | null;
+  country?: Pick<Country, 'id' | 'name_ru' | 'name_en'> & { name: string; iso2?: string } | null;
   authorProfile: {
     user_id: number;
     biography?: string;
@@ -874,13 +874,17 @@ export class AuthorsService {
       city: plainUser.city
         ? {
             id: plainUser.city.id,
-            name: plainUser.city[nameField] || plainUser.city.name_en,
+            name_ru: plainUser.city.name_ru,
+            name_en: plainUser.city.name_en,
+            name: plainUser.city[nameField] || plainUser.city.name_en || plainUser.city.name_ru,
           }
         : null,
       country: plainUser.country
         ? {
             id: plainUser.country.id,
-            name: plainUser.country[nameField] || plainUser.country.name_en,
+            name_ru: plainUser.country.name_ru,
+            name_en: plainUser.country.name_en,
+            name: plainUser.country[nameField] || plainUser.country.name_en || plainUser.country.name_ru,
             iso2: plainUser.country.iso2,
           }
         : null,

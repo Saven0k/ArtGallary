@@ -160,6 +160,41 @@ describe('content translation', () => {
     expect(translate).toHaveBeenCalledTimes(1);
   });
 
+  it('localizes a public artwork and transliterates only its author name', async () => {
+    const artwork = {
+      title: 'Пейзаж',
+      description: 'Картина маслом',
+      city: { id: 1, name_ru: 'Ленинград', name_en: 'Saint Petersburg' },
+      author: { user: { id: 2, name: 'Иван', surname: 'Белый' } },
+    };
+    const translate = jest.fn(
+      (text: string, kind?: string) => Promise.resolve(`${kind ?? 'text'}:${text}`),
+    );
+    const result = await translateContent(
+      { arts: [artwork] }, 'zh', '/arts/moderated', translate,
+    );
+    expect(result).toEqual({ arts: [{
+      title: 'text:Пейзаж',
+      description: 'text:Картина маслом',
+      city: { ...artwork.city, name: 'text:Saint Petersburg' },
+      author: { user: { id: 2, name: 'person-name:Иван', surname: 'person-name:Белый' } },
+    }] });
+    expect(await translateContent(artwork, 'zh', '/arts/unmoderated', translate))
+      .toMatchObject({ author: artwork.author });
+    expect(await translateContent(
+      { role: 'author', name: 'Иван', surname: 'Белый' }, 'zh', '/authors/2', translate,
+    )).toMatchObject({ name: 'person-name:Иван', surname: 'person-name:Белый' });
+  });
+
+  it('caches a transliterated name separately from an ordinary translation', async () => {
+    await service.translateResult('Белый', 'en');
+    await service.translateResult('Белый', 'en', 'person-name');
+    expect(cache.upsert).toHaveBeenCalledTimes(2);
+    expect(cache.upsert.mock.calls[0][0].key).not.toBe(cache.upsert.mock.calls[1][0].key);
+    expect((global.fetch as jest.Mock).mock.calls[1][1].body)
+      .toContain('Render its pronunciation');
+  });
+
   it('preserves supplied translations and translates structured text fields', async () => {
     const translate = jest.fn((text: string) => Promise.resolve(`zh:${text}`));
     expect(

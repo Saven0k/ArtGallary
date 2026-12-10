@@ -144,7 +144,7 @@ export class ArtsService {
 
   async getArtById(id: number, lang: string = 'ru') {
     const art = await this.artRepository.findByPk(id, {
-      include: this.getDefaultIncludesWithLocation(lang),
+      include: this.getDefaultIncludesWithLocation(),
     });
     return art ? this.formatArtWithLocation(art.toJSON<Art>(), lang) : null;
   }
@@ -187,7 +187,7 @@ export class ArtsService {
 
     const { count, rows } = await this.artRepository.findAndCountAll({
       where: this.publicArtWhere(await this.galleryGenreWhere(genre)),
-      include: this.getDefaultIncludesWithLocation(lang, true),
+      include: this.getDefaultIncludesWithLocation(true),
       order: [
         ['score', 'DESC'],
         ['likes', 'DESC'],
@@ -211,7 +211,7 @@ export class ArtsService {
       where: {
         ...this.publicArtWhere(),
       },
-      include: this.getDefaultIncludesWithLocation(lang, true),
+      include: this.getDefaultIncludesWithLocation(true),
       order: [
         ['is_featured', 'DESC'],
         ['score', 'DESC'],
@@ -590,7 +590,7 @@ export class ArtsService {
         ],
       },
       include: [
-        ...this.getDefaultIncludesWithLocation(lang, true),
+        ...this.getDefaultIncludesWithLocation(true),
         {
           model: AuthorProfile,
           as: 'author',
@@ -651,7 +651,7 @@ export class ArtsService {
         ],
       },
       include: [
-        ...this.getDefaultIncludesWithLocation(lang, true),
+        ...this.getDefaultIncludesWithLocation(true),
         {
           model: Tag,
           as: 'tags',
@@ -762,7 +762,7 @@ export class ArtsService {
 
   private async findArtWithLocation(id: number, lang = 'ru') {
     const art = await this.artRepository.findByPk(id, {
-      include: this.getDefaultIncludesWithLocation(lang),
+      include: this.getDefaultIncludesWithLocation(),
     });
     return art ? this.formatArtWithLocation(art.toJSON<Art>(), lang) : null;
   }
@@ -793,10 +793,10 @@ export class ArtsService {
     };
   }
 
-  private getDefaultIncludesWithLocation(lang = 'ru', publicOnly = false) {
+  private getDefaultIncludesWithLocation(publicOnly = false) {
     return [
       ...this.getDefaultIncludes(publicOnly),
-      ...this.getLocationIncludes(lang),
+      ...this.getLocationIncludes(),
     ];
   }
 
@@ -822,19 +822,18 @@ export class ArtsService {
     ];
   }
 
-  private getLocationIncludes(lang = 'ru') {
-    const nameField = lang === 'en' ? 'name_en' : 'name_ru';
+  private getLocationIncludes() {
     return [
       {
         model: Country,
         as: 'country',
-        attributes: ['id', 'iso2', 'iso3', nameField],
+        attributes: ['id', 'iso2', 'iso3', 'name_ru', 'name_en'],
         required: false,
       },
       {
         model: City,
         as: 'city',
-        attributes: ['id', 'country_code', nameField],
+        attributes: ['id', 'country_code', 'name_ru', 'name_en'],
         required: false,
       },
     ];
@@ -852,6 +851,8 @@ export class ArtsService {
             id: art.country.id,
             iso2: art.country.iso2,
             iso3: art.country.iso3,
+            name_ru: art.country.name_ru,
+            name_en: art.country.name_en,
             name:
               art.country[nameField] ||
               art.country.name_en ||
@@ -862,6 +863,8 @@ export class ArtsService {
         ? {
             id: art.city.id,
             country_code: art.city.country_code,
+            name_ru: art.city.name_ru,
+            name_en: art.city.name_en,
             name: art.city[nameField] || art.city.name_en || art.city.name_ru,
           }
         : null,
@@ -1031,7 +1034,7 @@ export class ArtsService {
       );
     const { count, rows } = await this.artRepository.findAndCountAll({
       where,
-      include: this.getDefaultIncludesWithLocation(lang),
+      include: this.getDefaultIncludesWithLocation(),
       order: [['createdAt', 'DESC']],
       limit,
       offset,
